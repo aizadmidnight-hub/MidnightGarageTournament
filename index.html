@@ -102,14 +102,21 @@
     .score-box { display: flex; gap: 4px; align-items: center; justify-content: center; }
     .score-input { width: 38px !important; padding: 6px 4px !important; text-align: center; font-weight: 900; border-radius: 8px !important; }
     .score-badge { background: rgba(255,255,255,.08); padding: 6px 10px; border-radius: 8px; font-weight: 900; font-size: 14px; }
-    .bracket-wrap { display: flex; gap: 24px; overflow-x: auto; padding-bottom: 12px; }
-    .bracket-round { min-width: 260px; display: flex; flex-direction: column; justify-content: space-around; gap: 14px; }
-    .round-title { text-align: center; font-size: 12px; font-weight: 900; color: var(--accent); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 8px; }
-    .bracket-match { border: 1px solid var(--line); border-radius: 14px; background: rgba(255,255,255,.04); overflow: hidden; }
-    .b-slot { display: flex; justify-content: space-between; align-items: center; padding: 9px 12px; border-bottom: 1px solid var(--line); gap: 8px; }
+    .bracket-wrap { --bracket-column:clamp(240px,27vw,280px);--bracket-unit:190px;position:relative;display:flex;align-items:flex-start;gap:32px;overflow-x:auto;padding:2px 2px 14px;isolation:isolate; }
+    .bracket-round { position:relative;z-index:1;flex:0 0 var(--bracket-column);min-width:0;display:flex;flex-direction:column;gap:12px; }
+    .round-title { height:44px;display:flex;flex-direction:column;justify-content:center;gap:4px;text-align:left;font-size:12px;line-height:16px;font-weight:800;color:var(--accent);text-transform:uppercase;letter-spacing:.08em;margin:0;padding:0 2px;border-bottom:1px solid var(--line); }
+    .round-match-count { font-size:11px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--muted); }
+    .round-matches { display:grid;grid-template-rows:repeat(var(--bracket-rows),var(--bracket-unit)); }
+    .bracket-cell { min-height:0;display:flex;align-items:center; }
+    .bracket-match { width:100%;min-width:0;border:1px solid rgba(159,176,195,.22);border-radius:12px;background:#142438;box-shadow:0 4px 14px rgba(0,0,0,.12);overflow:hidden; }
+    .bracket-match-top { min-height:28px;padding:5px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid rgba(255,255,255,.06);font-size:10px;letter-spacing:.04em;color:var(--muted); }
+    .bracket-match-state { color:#b6c6d8;white-space:nowrap; }.bracket-match-state.confirmed { color:var(--accent); }.bracket-match-state.editing { color:var(--accent-2); }.bracket-match-state.review { color:var(--warning); }
+    .b-slot { display:flex;justify-content:space-between;align-items:center;min-height:36px;padding:7px 12px;border-bottom:1px solid rgba(255,255,255,.07);gap:12px;border-left:2px solid transparent; }
+    .bracket-team-name { min-width:0;overflow-wrap:anywhere;font-size:14px;font-weight:600;line-height:1.45; }.bracket-team-score { min-width:30px;text-align:center;font-size:16px;font-weight:750;font-variant-numeric:tabular-nums; }
+    .bracket-connectors { position:absolute;left:0;top:0;z-index:0;pointer-events:none;overflow:visible; }.bracket-connectors path { fill:none;stroke:rgba(159,176,195,.38);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round; }
     .b-slot:last-child { border-bottom: 0; }
     .bracket-seed-note { padding: 8px 12px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 11px; line-height: 1.5; }
-    .b-slot.winner { background: rgba(66,211,146,.14); color: #eafff6; font-weight: 900; }
+    .b-slot.winner { background:rgba(66,211,146,.10);border-left-color:var(--accent);color:#eafff6; }
     .champion-banner { text-align: center; padding: 20px; border-radius: 18px; background: linear-gradient(135deg, rgba(255,189,74,.18), rgba(66,211,146,.18)); border: 1px solid rgba(255,189,74,.4); margin-bottom: 18px; }
     .champion-banner h2 { margin: 0; color: var(--warning); font-size: clamp(22px, 4vw, 34px); }
     .toast { position: fixed; right: 20px; bottom: 20px; padding: 12px 16px; border-radius: 12px; background: #12233a; border: 1px solid var(--line); font-weight: 800; font-size: 13px; opacity: 0; transition: .25s; pointer-events: none; z-index: 99; }
@@ -125,6 +132,9 @@
     .match-actions { display:flex;justify-content:center;gap:6px;flex-wrap:wrap; }
     .match-actions button { padding:7px 9px;font-size:12px; }
     .edit-result-btn,.standing-info-btn { min-width:32px;min-height:32px;border-radius:9px;border:1px solid var(--line);background:rgba(86,168,255,.12);color:var(--accent-2);font-weight:800; }
+    .edit-result-btn { display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;padding:7px;border-radius:7px;background:rgba(255,255,255,.025);color:#aec5df;transition:background .15s,color .15s,border-color .15s; }
+    .edit-result-btn:hover { background:rgba(86,168,255,.12);border-color:rgba(86,168,255,.6);color:#e5f0ff; }.edit-result-btn:focus-visible { outline:2px solid var(--accent-2);outline-offset:3px; }
+    .line-edit-icon { width:16px;height:16px;display:block;flex-shrink:0; }
     .standing-info-btn { margin-left:8px;flex-shrink:0; }
     .standing-team { display:flex;align-items:center;justify-content:space-between;gap:5px; }
     .result-note { margin:0;color:var(--muted);font-size:12px;line-height:1.5;max-width:260px; }
@@ -133,7 +143,11 @@
     .penalty-editor .score-box { margin-top:5px; }
     .penalty-editor[hidden] { display:none; }
     .penalty-result { font-size:12px;color:var(--accent-2); }
-    .bracket-score-area { padding:12px;border-top:1px solid var(--line); }
+    .bracket-score-area { padding:6px 12px;min-height:34px;background:rgba(3,10,19,.16); }
+    .bracket-score-area .score-badge { display:none; }.bracket-score-area .locked-result { justify-content:flex-end;gap:8px; }.bracket-score-area .penalty-result { margin-right:auto;align-self:center;font-size:11px;line-height:1.5; }
+    .bracket-score-area .match-editor { align-items:stretch; }.bracket-score-area .match-actions { justify-content:flex-end; }.bracket-score-area .result-note { max-width:none; }
+    .bracket-score-area .penalty-editor { padding:4px 0 8px; }.bracket-score-area .penalty-editor .score-box { justify-content:flex-end; }
+    .b-slot .score-input { width:44px !important;min-width:44px;padding:5px !important; }.bracket-seed-note { font-size:10px;line-height:1.45;padding:6px 12px;color:#94b4d4;background:rgba(86,168,255,.035);border-bottom:1px solid rgba(255,255,255,.06);overflow-wrap:anywhere; }
     .bracket-review { padding:14px;margin-bottom:16px;background:rgba(255,189,74,.09);border:1px solid rgba(255,189,74,.5);border-radius:12px;color:var(--warning);font-size:14px;line-height:1.6; }
     .reason-table-wrap { overflow-x:auto; }
     #standingReasonBody { font-size:14px;line-height:1.7; } #standingReasonBody ol { padding-left:22px; } #standingReasonBody h3 { margin:18px 0 8px;font-size:16px;color:var(--accent); }
@@ -179,8 +193,8 @@
       <button id="discardDraftsBtn" class="secondary-btn admin-only" type="button" hidden>Guna Data Terkini</button>
       <details>
         <summary>Info Penyegerakan Admin</summary>
-        <p>Semua admin dan penonton menerima kemas kini secara langsung apabila bersambung. Admin boleh mengemas kini perlawanan berbeza serentak. Isi kedua-dua skor dan tekan Sahkan Keputusan. Keputusan yang disahkan dikunci; tekan ✏️ untuk membetulkannya, kemudian Sahkan Semula. Tunggu status Berjaya disimpan sebelum menutup halaman.</p>
-        <p>Jika perlawanan sama telah diubah oleh admin lain, simpanan berdasarkan skor lama akan dihentikan untuk semakan. Draf yang masih ditaip kekal apabila perlawanan lain dikemas kini. Guna Data Terkini membuang draf pada peranti ini sahaja. Tetapan dan senarai pasukan dihantar melalui Jana Jadual; perubahan itu menggantikan jadual sedia ada selepas pengesahan. Semua admin perlu menggunakan versi TOURNAMENT 2 yang sama.</p>
+        <p>Semua admin dan penonton menerima kemas kini secara langsung apabila bersambung. Admin boleh mengemas kini perlawanan berbeza serentak. Isi kedua-dua skor dan tekan Sahkan Keputusan. Keputusan yang disahkan dikunci; tekan ikon Edit untuk membetulkannya, kemudian Sahkan Semula. Tunggu status Berjaya disimpan sebelum menutup halaman.</p>
+        <p>Jika perlawanan sama telah diubah oleh admin lain, simpanan berdasarkan skor lama akan dihentikan untuk semakan. Draf yang masih ditaip kekal apabila perlawanan lain dikemas kini. Guna Data Terkini membuang draf pada peranti ini sahaja. Tetapan dan senarai pasukan dihantar melalui Jana Jadual; perubahan itu menggantikan jadual sedia ada selepas pengesahan. Semua admin perlu menggunakan versi TOURNAMENT 2.1 yang sama.</p>
       </details>
     </aside>
 
@@ -295,7 +309,7 @@
       <article class="card">
         <div class="card-head">
           <h2>Carta Kalah Mati (Knockout Bracket)</h2>
-          <span style="font-size:12px;color:var(--muted);" class="admin-only">Sahkan keputusan untuk mara; tekan ✏️ untuk membetulkan skor</span>
+          <span style="font-size:12px;color:var(--muted);" class="admin-only">Sahkan keputusan untuk mara; tekan ikon Edit untuk membetulkan skor</span>
         </div>
         <div class="card-body">
           <p id="bracketReviewNotice" class="bracket-review" role="status" hidden></p>
@@ -558,7 +572,7 @@
       else if (hydrated) {
         status = syncIssue ? "conflict" : "saved";
         label = syncIssue ? "PERLU SEMAKAN" : userRole === "admin" ? "TERKINI · ADMIN" : "TERKINI · LIVE";
-        message = syncIssue || (lastSaved ? `Berjaya disimpan pada ${lastSaved}. Semua admin dan penonton menerima kemas kini secara langsung.` : "Data terkini diterima. Kemas kini daripada admin lain akan dipaparkan secara automatik. TOURNAMENT 2");
+        message = syncIssue || (lastSaved ? `Berjaya disimpan pada ${lastSaved}. Semua admin dan penonton menerima kemas kini secara langsung.` : "Data terkini diterima. Kemas kini daripada admin lain akan dipaparkan secara automatik. TOURNAMENT 2.1");
         if (!syncIssue && userRole === "admin" && (setupDirty || scoreDrafts.size)) {
           status = "waiting"; label = "DRAF BELUM DISIMPAN";
           message = scoreDrafts.size ? "Ada keputusan yang sedang disunting pada peranti ini. Isi kedua-dua skor dan tekan Sahkan Keputusan atau Sahkan Semula; tunggu pengesahan server." : "Tetapan atau senarai pasukan pada peranti ini belum disimpan. Gunakan Jana Jadual untuk menghantar perubahan selepas menyemak kesannya pada jadual dan skor.";
@@ -605,7 +619,7 @@
     const acceptServerData = raw => {
       const meta = readSyncMeta(raw);
       if (meta.protocol > SYNC_PROTOCOL || (serverMeta.protocol === SYNC_PROTOCOL && meta.protocol < SYNC_PROTOCOL)) {
-        syncError = "Versi data telah berubah. Pastikan semua admin menggunakan versi TOURNAMENT 2 yang sama, kemudian muat semula halaman.";
+        syncError = "Versi data telah berubah. Pastikan semua admin menggunakan versi TOURNAMENT 2.1 yang sama, kemudian muat semula halaman.";
         hydrated = false; updateSyncStatus(); return false;
       }
       if (meta.revision < serverMeta.revision) return true;
@@ -758,7 +772,7 @@
         wrap.classList.add("locked-result");
         badge();
         if (userRole === "admin" && scores && !unavailable) {
-          const edit = el("button", "edit-result-btn", "✏️");
+          const edit = el("button", "edit-result-btn"); edit.appendChild(createEditIcon());
           edit.type = "button"; edit.dataset.adminWrite = "true"; edit.dataset.matchScope = scope;
           edit.setAttribute("aria-label", `Edit keputusan ${match.home} lawan ${match.away}`); edit.title = "Edit keputusan";
           edit.onclick = () => beginMatchEdit(scope, outer, index); wrap.appendChild(edit);
@@ -825,6 +839,7 @@
     const switchTab = tabId => {
       document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabId));
       document.querySelectorAll(".view-section").forEach(s => s.classList.toggle("active", s.id === tabId));
+      if (tabId === "bracketView") queueBracketLayout();
     };
 
     document.querySelectorAll(".nav-btn").forEach(btn => {
@@ -1616,10 +1631,10 @@
         titleWrap.appendChild(el("h2", "", g.name));
 
         if (userRole === "admin") {
-          const editBtn = el("button", "secondary-btn", "✏️ Ubah Nama");
+          const editBtn = el("button", "secondary-btn"); editBtn.append(createEditIcon(), el("span", "", "Ubah Nama"));
           editBtn.type = "button";
           editBtn.dataset.adminWrite = "true";
-          editBtn.style.cssText = "padding:5px 10px;font-size:11px;border-radius:8px;";
+          editBtn.style.cssText = "padding:5px 10px;font-size:12px;border-radius:8px;display:inline-flex;align-items:center;gap:6px;";
           editBtn.onclick = () => {
             if (!canEditTournament()) return;
             const newName = prompt("Masukkan nama baharu untuk kumpulan ini:", g.name);
@@ -1654,7 +1669,7 @@
         line6.style.marginTop = "6px";
         const line7 = el("div", "", "Penyegerakan Admin: perubahan yang disahkan server diterima oleh semua admin dan penonton secara langsung. Perlawanan berbeza boleh dikemas kini serentak. Simpanan berdasarkan keputusan lama bagi perlawanan sama akan dihentikan untuk semakan. Semak status simpanan sebelum menutup halaman.");
         line7.style.marginTop = "6px";
-        const line8=el("div","","Pengesahan Skor: isi kedua-dua skor lalu tekan Sahkan Keputusan. Skor yang disahkan dikunci; tekan ✏️ untuk edit dan Sahkan Semula. Kedudukan serta kelayakan hanya menggunakan keputusan disahkan. Ikon ⓘ menerangkan sebab kedudukan pasukan yang sama mata, termasuk carta kecil head-to-head dan penilaian semula. Skor seri kalah mati diselesaikan melalui ruangan penalti berasingan. Jika kelayakan berubah selepas bracket dijana, skor kalah mati dikunci untuk semakan. Bagi Kalah Mati Terus, BYE diagih seimbang mengikut susunan senarai; Kocok Susunan boleh digunakan sebelum menjana.");line8.style.marginTop="6px";
+        const line8=el("div","","Pengesahan Skor: isi kedua-dua skor lalu tekan Sahkan Keputusan. Skor yang disahkan dikunci; tekan ikon Edit untuk edit dan Sahkan Semula. Kedudukan serta kelayakan hanya menggunakan keputusan disahkan. Ikon ⓘ menerangkan sebab kedudukan pasukan yang sama mata, termasuk carta kecil head-to-head dan penilaian semula. Skor seri kalah mati diselesaikan melalui ruangan penalti berasingan. Jika kelayakan berubah selepas bracket dijana, skor kalah mati dikunci untuk semakan. Bagi Kalah Mati Terus, BYE diagih seimbang mengikut susunan senarai; Kocok Susunan boleh digunakan sebelum menjana.");line8.style.marginTop="6px";
         infoBox.append(line1, line2, line3, line4, line5, line6, line7,line8);
         infoBtn.onclick = () => { infoBox.hidden = !infoBox.hidden; };
         const body = el("div", "card-body");
@@ -1727,25 +1742,102 @@
         wrap.appendChild(card);
       });
     };
-    const renderBracketDOM = () => {
-      const wrap=$("bracketContainer");wrap.innerHTML="";
-      const review=getBracketReview(state);$("bracketReviewNotice").hidden=!review.stale;$("bracketReviewNotice").textContent=review.reason;
-      if(!state.bracket.length){const empty=el("div","","Belum ada carta kalah mati dijana.");empty.style.cssText="color:var(--muted);padding:20px;";wrap.appendChild(empty);return;}
-      state.bracket.forEach((round,rIdx)=>{
-        const col=el("div","bracket-round");col.appendChild(el("div","round-title",round.name));
-        round.matches.forEach((m,mIdx)=>{
-          const winner=getKnockoutWinner(m),match=el("div","bracket-match");
-          if(rIdx===0&&m.homeSeed&&m.awaySeed)match.appendChild(el("div","bracket-seed-note",`${m.homeSeed} vs ${m.awaySeed}`));
-          const slot=(name)=>{const node=el("div",`b-slot ${!review.stale&&winner===name?"winner":""}`);node.appendChild(el("span","",name));return node;};
-          match.append(slot(m.home),slot(m.away));
-          const score=el("div","bracket-score-area");score.appendChild(renderMatchEditor("knockout",rIdx,mIdx));
-          if(m.home==="BYE"||m.away==="BYE")score.appendChild(el("p","result-note","BYE — mara tanpa perlawanan."));
-          else if(m.home==="Menunggu"||m.away==="Menunggu")score.appendChild(el("p","result-note","Menunggu keputusan pusingan sebelumnya."));
-          else if(review.stale)score.appendChild(el("p","result-note warning","Kelayakan berubah — semak bracket dahulu."));
-          match.appendChild(score);col.appendChild(match);
-        });wrap.appendChild(col);
-      });
+    const svgNode = (tag, attributes = {}) => {
+      const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+      Object.entries(attributes).forEach(([name, value]) => node.setAttribute(name, String(value)));
+      return node;
     };
+    const createEditIcon = () => {
+      const svg = svgNode("svg", { viewBox: "0 0 24 24", width: 16, height: 16, fill: "none", stroke: "currentColor", "stroke-width": 1.7,
+        "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true", focusable: "false", class: "line-edit-icon" });
+      svg.appendChild(svgNode("path", { d: "M16 4a2.83 2.83 0 0 1 4 4L8 20l-5 1 1-5Z" }));
+      svg.appendChild(svgNode("path", { d: "m14 6 4 4" }));
+      return svg;
+    };
+    let bracketLayoutFrame = null;
+    const layoutBracket = () => {
+      const wrap = $("bracketContainer");
+      if (!wrap || !wrap.clientWidth || !state.bracket.length) return;
+      wrap.querySelectorAll(".bracket-connectors").forEach(node => node.remove());
+      const rounds = Array.from(wrap.querySelectorAll(".bracket-round"));
+      let unit = 156;
+      rounds.forEach((round, r) => round.querySelectorAll(".bracket-match").forEach(match => {
+        unit = Math.max(unit, (match.getBoundingClientRect().height + 24) / Math.pow(2, r));
+      }));
+      wrap.style.setProperty("--bracket-unit", `${Math.ceil(unit)}px`);
+      const origin = wrap.getBoundingClientRect();
+      const bounds = node => {
+        const rect = node.getBoundingClientRect();
+        return { left: rect.left - origin.left + wrap.scrollLeft, right: rect.right - origin.left + wrap.scrollLeft,
+          middle: rect.top - origin.top + wrap.scrollTop + rect.height / 2 };
+      };
+      const svg = svgNode("svg", { class: "bracket-connectors", "aria-hidden": "true", focusable: "false", width: wrap.scrollWidth, height: wrap.scrollHeight });
+      for (let r = 1; r < rounds.length; r++) {
+        const sources = Array.from(rounds[r - 1].querySelectorAll(".bracket-match"));
+        rounds[r].querySelectorAll(".bracket-match").forEach((target, index) => {
+          if (!sources[index * 2] || !sources[index * 2 + 1]) return;
+          const a = bounds(sources[index * 2]), b = bounds(sources[index * 2 + 1]), next = bounds(target);
+          const middle = (Math.max(a.right, b.right) + next.left) / 2;
+          svg.appendChild(svgNode("path", { d: `M ${a.right} ${a.middle} H ${middle} V ${b.middle} H ${b.right} M ${middle} ${next.middle} H ${next.left}` }));
+        });
+      }
+      wrap.appendChild(svg);
+    };
+    const queueBracketLayout = () => {
+      if (typeof requestAnimationFrame !== "function") return;
+      if (bracketLayoutFrame !== null) cancelAnimationFrame(bracketLayoutFrame);
+      bracketLayoutFrame = requestAnimationFrame(() => { bracketLayoutFrame = null; layoutBracket(); });
+    };
+    window.addEventListener("resize", queueBracketLayout);
+
+    const renderBracketDOM = () => {
+      const wrap = $("bracketContainer"); wrap.innerHTML = "";
+      const review = getBracketReview(state);
+      $("bracketReviewNotice").hidden = !review.stale; $("bracketReviewNotice").textContent = review.reason;
+      if (!state.bracket.length) {
+        const empty = el("div", "", "Belum ada carta kalah mati dijana."); empty.style.cssText = "color:var(--muted);padding:20px;"; wrap.appendChild(empty); return;
+      }
+      wrap.style.cssText = `--bracket-rows:${state.bracket[0].matches.length};`;
+      state.bracket.forEach((round, rIdx) => {
+        const col = el("div", "bracket-round"), title = el("h3", "round-title", round.name);
+        title.appendChild(el("span", "round-match-count", `${round.matches.length} perlawanan`)); col.appendChild(title);
+        const grid = el("div", "round-matches");
+        round.matches.forEach((m, mIdx) => {
+          const winner = getKnockoutWinner(m), scores = getMatchScores(m), key = matchDraftKey("knockout", rIdx, mIdx);
+          const editing = scoreDrafts.has(key), isBye = m.home === "BYE" || m.away === "BYE", waiting = m.home === "Menunggu" || m.away === "Menunggu";
+          const cell = el("div", "bracket-cell"), span = Math.pow(2, rIdx);
+          cell.style.gridRow = `${mIdx * span + 1} / span ${span}`;
+          cell.dataset.round = String(rIdx); cell.dataset.match = String(mIdx);
+          const match = el("div", "bracket-match"), meta = el("div", "bracket-match-top");
+          meta.appendChild(el("span", "", `Perlawanan ${mIdx + 1}`));
+          const status = review.stale ? "Perlu semakan" : editing ? "Sedang diedit" : isBye ? "BYE" : waiting ? "Menunggu" : scores ? "Disahkan" : "Belum disahkan";
+          meta.appendChild(el("span", `bracket-match-state ${review.stale ? "review" : editing ? "editing" : scores ? "confirmed" : ""}`, status)); match.appendChild(meta);
+          if (rIdx === 0 && m.homeSeed && m.awaySeed) match.appendChild(el("div", "bracket-seed-note", `${m.homeSeed} vs ${m.awaySeed}`));
+          const makeSlot = (name, value) => {
+            const node = el("div", `b-slot ${!review.stale && !editing && winner === name ? "winner" : ""}`);
+            node.appendChild(el("span", "bracket-team-name", name));
+            const score = el("span", "bracket-team-score", !isBye && scores ? value : "–"); node.appendChild(score);
+            return { node, score };
+          };
+          const home = makeSlot(m.home, m.homeScore), away = makeSlot(m.away, m.awayScore); match.append(home.node, away.node);
+          const editor = renderMatchEditor("knockout", rIdx, mIdx), fields = Array.from(editor.querySelectorAll(".score-input"));
+          const h = fields.find(node => node.dataset.scoreKey.endsWith(":homeScore")), a = fields.find(node => node.dataset.scoreKey.endsWith(":awayScore"));
+          if (h && a) {
+            const originalRow = editor.querySelectorAll(".score-box")[0];
+            home.score.remove(); away.score.remove(); home.node.appendChild(h); away.node.appendChild(a); originalRow.remove();
+          }
+          const footer = el("div", "bracket-score-area"); footer.appendChild(editor);
+          if (isBye) footer.appendChild(el("p", "result-note", "Mara tanpa perlawanan."));
+          else if (waiting) footer.appendChild(el("p", "result-note", "Menunggu keputusan pusingan sebelumnya."));
+          else if (review.stale) footer.appendChild(el("p", "result-note warning", "Kelayakan berubah — semak bracket dahulu."));
+          if (userRole === "admin" || !scores || isBye || editor.querySelectorAll(".penalty-result").length) match.appendChild(footer);
+          cell.appendChild(match); grid.appendChild(cell);
+        });
+        col.appendChild(grid); wrap.appendChild(col);
+      });
+      queueBracketLayout();
+    };
+
 
     const renderAll = () => {
       document.title = $("tourneyTitleDisplay").textContent = state.title;
