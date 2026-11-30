@@ -99,6 +99,7 @@
     .bracket-match { border: 1px solid var(--line); border-radius: 14px; background: rgba(255,255,255,.04); overflow: hidden; }
     .b-slot { display: flex; justify-content: space-between; align-items: center; padding: 9px 12px; border-bottom: 1px solid var(--line); gap: 8px; }
     .b-slot:last-child { border-bottom: 0; }
+    .bracket-seed-note { padding: 8px 12px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 11px; line-height: 1.5; }
     .b-slot.winner { background: rgba(66,211,146,.14); color: #eafff6; font-weight: 900; }
     .champion-banner { text-align: center; padding: 20px; border-radius: 18px; background: linear-gradient(135deg, rgba(255,189,74,.18), rgba(66,211,146,.18)); border: 1px solid rgba(255,189,74,.4); margin-bottom: 18px; }
     .champion-banner h2 { margin: 0; color: var(--warning); font-size: clamp(22px, 4vw, 34px); }
@@ -205,6 +206,7 @@
               <select id="qualifyCountSelect">
                 <option value="1">Top 1 Setiap Kumpulan</option>
                 <option value="2" selected>Top 2 Setiap Kumpulan</option>
+                <option value="3">Top 3 Setiap Kumpulan</option>
                 <option value="4">Top 4 Setiap Kumpulan</option>
               </select>
             </div>
@@ -307,9 +309,11 @@
 
     const ADMIN_PASS = "75944624";
     const STORAGE_KEY = "midnightGarageTourneyV1";
+    const DEFAULT_TOURNAMENT_TITLE = "MIDNIGHT GARAGE TOURNAMENT";
+    const QUALIFY_COUNTS = [1, 2, 3, 4];
     let userRole = null;
     let state = {
-      title: "MIDNIGHT GARAGE TOURNAMENT",
+      title: DEFAULT_TOURNAMENT_TITLE,
       format: "group_knockout",
       assignMode: "auto",
       groupCount: 2,
@@ -623,6 +627,121 @@
       return [...ties.values()];
     };
 
+    const seedQualifiedGroups = (qualifiedGroups, qualifyCount) => {
+      const entries = qualifiedGroups.flatMap((teams, group) => teams.map((team, rank) => ({ team, group, rank: rank + 1 })));
+      const ordered = entries.map(entry => entry.team);
+      if (entries.length < 2) return { seeds: ordered, qualified: ordered, crossed: false, byeCount: 0, description: "" };
+      let size = 2;
+      while (size < ordered.length) size *= 2;
+      const uniform = qualifiedGroups.length >= 2 && qualifiedGroups.every(teams => teams.length === qualifyCount);
+      let seeds;
+
+      const fillSlots = (pool, slots) => {
+        const ranked = [...pool].sort((a, b) => a.rank - b.rank || a.group - b.group);
+        const byeCount = slots - ranked.length;
+        const byes = new Set();
+        const groups = new Map();
+        ranked.forEach(entry => {
+          if (!groups.has(entry.group)) groups.set(entry.group, []);
+          groups.get(entry.group).push(entry);
+        });
+        // Reserve enough BYEs to keep the remaining groups pairable when possible.
+        // Then favour higher-ranked teams, with group order breaking equal ranks.
+        const maxRemaining = (ranked.length - byeCount) / 2;
+        groups.forEach(teams => {
+          const required = Math.max(0, teams.length - maxRemaining);
+          teams.slice(0, required).forEach(entry => { if (byes.size < byeCount) byes.add(entry); });
+        });
+        for (const entry of ranked) {
+          if (byes.size >= byeCount) break;
+          byes.add(entry);
+        }
+        const nodes = [...byes].map(entry => [entry, null]);
+        const remaining = ranked.filter(entry => !byes.has(entry));
+        while (remaining.length) {
+          const home = remaining.shift();
+          const candidates = remaining.map((away, index) => {
+            const counts = new Map();
+            remaining.forEach((entry, i) => { if (i !== index) counts.set(entry.group, (counts.get(entry.group) || 0) + 1); });
+            const feasible = Math.max(0, ...counts.values()) <= (remaining.length - 1) / 2;
+            return { away, index, same: away.group === home.group, feasible, neighbour: away.group === (home.group ^ 1) };
+          });
+          candidates.sort((a, b) => Number(a.same) - Number(b.same) || Number(b.feasible) - Number(a.feasible) ||
+            Number(b.neighbour) - Number(a.neighbour) || b.away.rank - a.away.rank || a.away.group - b.away.group);
+          const chosen = candidates[0];
+          nodes.push([home, remaining.splice(chosen.index, 1)[0]]);
+        }
+
+        // Place stronger seeds and BYEs across the bracket, avoiding early rematches.
+        const best = node => [...node].filter(Boolean).sort((a, b) => a.rank - b.rank || a.group - b.group)[0];
+        nodes.sort((a, b) => best(a).rank - best(b).rank || best(a).group - best(b).group);
+        const bits = Math.log2(slots / 2);
+        const reverseBits = value => {
+          let reversed = 0;
+          for (let bit = 0; bit < bits; bit++) { reversed = reversed * 2 + (value & 1); value >>= 1; }
+          return reversed;
+        };
+        const available = Array.from({ length: slots / 2 }, (_, i) => reverseBits(i));
+        const placed = [], matches = Array(slots / 2);
+        for (const node of nodes) {
+          const cost = slot => node.filter(Boolean).reduce((sum, entry) => sum + placed.reduce((score, old) => {
+            if (entry.group !== old.entry.group) return score;
+            const distance = Math.floor(Math.log2(slot ^ old.slot));
+            const weight = entry.rank <= 2 && old.entry.rank <= 2 ? 4 : 1;
+            return score + weight * Math.pow(2, bits - 1 - distance);
+          }, 0), 0);
+          let choice = 0;
+          for (let i = 1; i < available.length; i++) if (cost(available[i]) < cost(available[choice])) choice = i;
+          const slot = available.splice(choice, 1)[0];
+          matches[slot] = node;
+          node.filter(Boolean).forEach(entry => placed.push({ entry, slot }));
+        }
+        return matches.flatMap(node => node.map(entry => entry ? entry.team : "BYE"));
+      };
+
+      if (uniform && size === ordered.length && qualifyCount === 2) {
+        // Preserve the exact Top 2 order requested for A/B, C/D, E/F, G/H.
+        const upper = [], lower = [];
+        for (let i = 0; i < qualifiedGroups.length; i += 2) {
+          const a = qualifiedGroups[i], b = qualifiedGroups[i + 1];
+          upper.push(a[0], b[1]); lower.push(b[0], a[1]);
+        }
+        seeds = [...upper, ...lower];
+      } else if (uniform && size === ordered.length && qualifyCount === 4) {
+        const upperWinners = [], upperOthers = [], lowerWinners = [], lowerOthers = [];
+        for (let i = 0; i < qualifiedGroups.length; i += 2) {
+          const a = qualifiedGroups[i], b = qualifiedGroups[i + 1];
+          upperWinners.push(a[0], b[3]); upperOthers.push(b[1], a[2]);
+          lowerWinners.push(b[0], a[3]); lowerOthers.push(a[1], b[2]);
+        }
+        seeds = [...upperWinners, ...upperOthers, ...lowerWinners, ...lowerOthers];
+      } else if (uniform && qualifyCount === 1 && size === ordered.length) {
+        seeds = ordered;
+      } else if (uniform && qualifyCount >= 2) {
+        // Champions and runners-up from one group stay in opposite halves.
+        const upper = [], lower = [];
+        entries.forEach(entry => {
+          const championHalf = entry.group % 2 === 0;
+          const sameHalfAsChampion = entry.rank % 2 === 1;
+          (championHalf === sameHalfAsChampion ? upper : lower).push(entry);
+        });
+        seeds = [...fillSlots(upper, size / 2), ...fillSlots(lower, size / 2)];
+      } else {
+        seeds = fillSlots(entries, size);
+      }
+      const groupByTeam = new Map(entries.map(entry => [entry.team, entry.group]));
+      const crossed = qualifiedGroups.length >= 2 && seeds.every((team, index) => index % 2 || team === "BYE" ||
+        seeds[index + 1] === "BYE" || groupByTeam.get(team) !== groupByTeam.get(seeds[index + 1]));
+      const byeCount = size - ordered.length;
+      let description = `Padanan Top ${qualifyCount} disusun secara automatik mengikut pasukan layak.`;
+      if (uniform && qualifyCount === 2) description = "Top 2: juara dan naib juara bersilang antara kumpulan, dengan pasangan sebaliknya di separuh bracket yang lain.";
+      if (uniform && qualifyCount === 3 && byeCount === qualifiedGroups.length) description = "Top 3: juara kumpulan mendapat BYE; naib juara bertemu tempat ketiga kumpulan lain.";
+      if (uniform && qualifyCount === 4 && byeCount === 0) description = "Top 4: juara lawan tempat keempat, naib juara lawan tempat ketiga, secara bersilang antara kumpulan.";
+      if (byeCount) description += ` ${byeCount} pasukan mendapat BYE; keutamaan mengikut kedudukan, kemudian susunan kumpulan, sambil menyeimbangkan padanan.`;
+      if (qualifiedGroups.length >= 2 && !crossed) description += " Bilangan pasukan layak tidak seimbang; padanan sekumpulan tidak dapat dielakkan sepenuhnya.";
+      return { seeds, qualified: seeds.filter(team => team !== "BYE"), crossed, byeCount, description };
+    };
+
     const getQualificationStatus = () => {
       const groups = state.groups.filter(group => group.teams.length);
       if (!groups.length) return { ready: false, reason: "Jana kumpulan dan masukkan pasukan dahulu." };
@@ -630,9 +749,13 @@
       if (incomplete) return { ready: false, reason: `Lengkapkan semua perlawanan kumpulan dahulu (${incomplete.name}).` };
       const pending = groups.find(group => getPendingTies(computeStandings(group)).length);
       if (pending) return { ready: false, reason: `Selesaikan cabutan undi di ${pending.name} dahulu.` };
-      const qualified = groups.flatMap(group => computeStandings(group).slice(0, state.qualifyCount).map(row => row.team));
-      if (qualified.length < 2) return { ready: false, reason: "Tidak cukup pasukan layak." };
-      return { ready: true, qualified, reason: "Semua keputusan kumpulan lengkap dan kedudukan telah dimuktamadkan." };
+      const qualifiedGroups = groups.map(group => computeStandings(group).slice(0, state.qualifyCount).map(row => row.team));
+      const seeding = seedQualifiedGroups(qualifiedGroups, state.qualifyCount);
+      if (seeding.qualified.length < 2) return { ready: false, reason: "Tidak cukup pasukan layak." };
+      const labels = groups.flatMap((group, index) => qualifiedGroups[index].map((team, rank) => ({
+        team, label: `${rank === 0 ? "Juara" : rank === 1 ? "Naib Juara" : `Tempat ke-${rank + 1}`} ${group.name}`
+      })));
+      return { ready: true, ...seeding, labels, reason: "Semua keputusan kumpulan lengkap dan kedudukan telah dimuktamadkan. " + seeding.description };
     };
 
     const recordTieBreakLot = (gIdx, tieKey, order) => {
@@ -696,11 +819,11 @@
       const qualify = $("importQualifyCount");
       qualify.replaceChildren();
       const minTeams = Math.min(...data.groups.map(group => group.teams.length));
-      [1, 2, 4].filter(count => count <= minTeams).forEach(count => {
+      QUALIFY_COUNTS.filter(count => count <= minTeams).forEach(count => {
         const option = el("option", "", `Top ${count} Setiap Kumpulan`);
         option.value = String(count); qualify.appendChild(option);
       });
-      qualify.value = String([1, 2, 4].includes(state.qualifyCount) && state.qualifyCount <= minTeams ? state.qualifyCount : 2);
+      qualify.value = String(QUALIFY_COUNTS.includes(state.qualifyCount) && state.qualifyCount <= minTeams ? state.qualifyCount : 2);
       const teamCount = data.groups.reduce((sum, group) => sum + group.teams.length, 0);
       const matchCount = data.groups.reduce((sum, group) => sum + group.teams.length * (group.teams.length - 1) / 2, 0);
       $("importTournamentDrawStats").textContent = `${data.groups.length} kumpulan · ${teamCount} pasukan · ${matchCount} perlawanan kumpulan. Format: Kumpulan + Kalah Mati.`;
@@ -757,7 +880,7 @@
           tournamentName: $("importTournamentName").value, groups: pendingTournamentDraw.groups
         });
         const qualifyCount = Number($("importQualifyCount").value);
-        if (![1, 2, 4].includes(qualifyCount) || data.groups.some(group => qualifyCount > group.teams.length)) {
+        if (!QUALIFY_COUNTS.includes(qualifyCount) || data.groups.some(group => qualifyCount > group.teams.length)) {
           throw new Error("Pilih bilangan pasukan layak yang sesuai untuk setiap kumpulan.");
         }
         const groups = data.groups.map(group => ({ name: group.name, teams: [...group.teams], matches: buildRoundRobinMatches(group.teams) }));
@@ -803,7 +926,7 @@
       if (!isManual && teams.length < 2) return showToast("Masukkan sekurang-kurangnya 2 pasukan.");
       if ((state.groups.length || state.bracket.length) && !confirm("Jana jadual baharu? Semua skor sedia ada akan diganti.")) return;
 
-      state.title = $("tourneyNameInput").value.trim() || "MIDNIGHT GARAGE TOURNAMENT";
+      state.title = $("tourneyNameInput").value.trim() || DEFAULT_TOURNAMENT_TITLE;
       state.format = fmt;
       state.assignMode = isManual ? "manual" : "auto";
       state.groupCount = Number($("groupCountSelect").value);
@@ -857,7 +980,12 @@
       if (!status.ready) return showToast(status.reason);
       if (state.bracket.length && !confirm("Jana semula bracket daripada kedudukan terkini? Semua skor kalah mati sedia ada akan diganti.")) return;
       const qualified = status.qualified;
-      state.bracket = buildKnockoutRounds(qualified);
+      state.bracket = buildKnockoutRounds(status.seeds);
+      const labels = new Map(status.labels.map(item => [item.team, item.label]));
+      state.bracket[0].matches.forEach(match => {
+        match.homeSeed = labels.get(match.home) || "BYE";
+        match.awaySeed = labels.get(match.away) || "BYE";
+      });
       syncLive();
       renderAll();
       switchTab("bracketView");
@@ -866,7 +994,8 @@
 
     $("btnResetTourney").addEventListener("click", () => {
       if (userRole !== "admin") return;
-      if (!confirm("Reset semua pasukan, kumpulan, jadual, skor dan bracket kejohanan?")) return;
+      if (!confirm("Reset semua pasukan, kumpulan, jadual, skor dan bracket? Nama kejohanan akan kembali kepada MIDNIGHT GARAGE TOURNAMENT.")) return;
+      state.title = DEFAULT_TOURNAMENT_TITLE;
       state.teamsText = "";
       state.groups = [];
       state.bracket = [];
@@ -886,7 +1015,7 @@
       syncLive();
       renderAll();
       switchTab("setupView");
-      showToast("Semua pasukan dan keputusan kejohanan telah dikosongkan.");
+      showToast("Reset selesai — MIDNIGHT GARAGE TOURNAMENT.");
     });
 
     const renderTieBreakLots = (group, gIdx, standings, body) => {
@@ -1003,7 +1132,9 @@
         const line4 = el("div", "", "Jika masih seri selepas semua kriteria statistik, pasukan berkongsi kedudukan (tanda =) dan menunggu cabutan undi. Abjad nama tidak menentukan kedudukan. Admin merekod keputusan cabutan sebenar; sistem tidak membuat cabutan automatik. Perubahan skor membatalkan rekod cabutan kumpulan itu.");
         const line5 = el("div", "", "Kedudukan semasa kumpulan belum selesai adalah sementara. Lengkapkan semua perlawanan dan selesaikan semua cabutan undi sebelum menghantar pasukan layak ke kalah mati. Format ini ialah peraturan kejohanan ini; kad disiplin dan ranking FIFA tidak digunakan.");
         [line3, line4, line5].forEach(line => { line.style.marginTop = "6px"; });
-        infoBox.append(line1, line2, line3, line4, line5);
+        const line6 = el("div", "", "Padanan Kalah Mati Automatik: Top 1 — juara kumpulan dipadankan antara kumpulan. Top 2 — A1 lawan B2, C1 lawan D2 dan seterusnya; pasangan sebaliknya di separuh bracket yang lain. Top 3 — bagi 2, 4, 8 atau 16 kumpulan yang masing-masing menghantar 3 pasukan, juara mendapat BYE dan naib juara bertemu tempat ketiga kumpulan lain. Top 4 — A1 lawan B4, A2 lawan B3, B1 lawan A4 dan B2 lawan A3; ulang untuk kumpulan berikutnya. BYE bermaksud mara tanpa perlawanan awal. Jika bilangan pasukan memerlukan BYE tambahan, susunan disesuaikan; keutamaan BYE mengikut kedudukan, kemudian susunan kumpulan, sambil mengelakkan padanan sekumpulan apabila boleh.");
+        line6.style.marginTop = "6px";
+        infoBox.append(line1, line2, line3, line4, line5, line6);
         infoBtn.onclick = () => { infoBox.hidden = !infoBox.hidden; };
         const body = el("div", "card-body");
         const standings = computeStandings(g);
@@ -1104,6 +1235,9 @@
           const disabled = userRole !== "admin" || m.home === "Menunggu" || m.away === "Menunggu" || m.home === "BYE" || m.away === "BYE";
 
           const bMatch = el("div", "bracket-match");
+          if (rIdx === 0 && m.homeSeed && m.awaySeed) {
+            bMatch.appendChild(el("div", "bracket-seed-note", `${m.homeSeed} vs ${m.awaySeed}`));
+          }
           const makeSlot = (teamName, isWin, scoreVal, sideKey) => {
             const slot = el("div", `b-slot ${isWin ? "winner" : ""}`);
             slot.appendChild(el("span", "", teamName));
@@ -1187,7 +1321,7 @@
           const data = snap.val();
           if (!data) return;
           state = {
-            title: data.title || "MIDNIGHT GARAGE TOURNAMENT",
+            title: data.title || DEFAULT_TOURNAMENT_TITLE,
             format: data.format || "group_knockout",
             assignMode: data.assignMode || "auto",
             groupCount: data.groupCount || 2,
