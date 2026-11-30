@@ -59,6 +59,18 @@
     th { font-size: 11px; text-transform: uppercase; color: var(--muted); background: rgba(255,255,255,.03); }
     td.team-col, th.team-col { text-align: left; font-weight: 800; }
     tr.qualify { background: rgba(66,211,146,.08); }
+    tr.tie-pending { background: rgba(255,189,74,.06); }
+    .tie-label { display: block; margin-top: 4px; color: var(--warning); font-size: 11px; font-weight: 600; }
+    .group-status { margin-bottom: 14px; color: var(--muted); font-size: 13px; line-height: 1.6; }
+    .group-status.pending { color: var(--warning); }
+    .lot-panel { margin-bottom: 16px; padding: 14px; border: 1px solid rgba(255,189,74,.35); border-radius: 14px; background: rgba(255,189,74,.06); }
+    .lot-panel h3 { margin: 0 0 8px; color: var(--warning); font-size: 14px; }
+    .lot-panel p { margin: 0 0 10px; color: var(--muted); font-size: 12px; line-height: 1.6; }
+    .lot-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 10px; margin-bottom: 12px; }
+    .lot-fields label { display: block; margin-bottom: 5px; font-size: 12px; }
+    .lot-fields option { background: #12233a; color: var(--text); }
+    button:disabled { opacity: .45; cursor: not-allowed; }
+    #advanceStatus { margin: 0 0 10px; color: var(--warning); font-size: 13px; line-height: 1.6; }
     .match-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
     .match-card { border: 1px solid var(--line); border-radius: 14px; padding: 12px; background: rgba(255,255,255,.03); }
     .match-meta { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); font-weight: 800; margin-bottom: 8px; text-transform: uppercase; }
@@ -218,6 +230,7 @@ Team H</textarea>
     <section id="groupView" class="view-section">
       <div id="groupsContainer"></div>
       <div class="admin-only" style="text-align:right;margin-bottom:20px;" id="advanceKnockoutWrap">
+        <p id="advanceStatus" role="status" aria-live="polite"></p>
         <button id="btnAdvanceKnockout" class="primary-btn" type="button">Hantar Pasukan Layak ke Bracket Kalah Mati →</button>
       </div>
     </section>
@@ -252,11 +265,15 @@ Team H</textarea>
 
     const loadSdk = (file, cb) => {
       const s = document.createElement("script");
-      s.src = "https://" + "://gstatic.com" + file;
+      s.src = "https://www.gstatic.com/firebasejs/10.12.5/" + file;
       s.onload = cb;
       document.head.appendChild(s);
     };
-    loadSdk("firebase-app-compat.js", () => loadSdk("firebase-database-compat.js", initFirebaseSafe));
+    loadSdk("firebase-app-compat.js", () => loadSdk("firebase-database-compat.js", () => {
+      initFirebaseSafe();
+      // Publish the admin's latest state if login happened before the SDK finished loading.
+      if (userRole === "admin") syncLive();
+    }));
 
     const ADMIN_PASS = "75944624";
     const STORAGE_KEY = "midnightGarageTourneyV1";
@@ -427,22 +444,159 @@ Team H</textarea>
       return rounds;
     };
 
-    const computeStandings = (group) => {
-      const stats = {};
-      group.teams.forEach(t => stats[t] = { team: t, p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, gd: 0, pts: 0 });
-      group.matches.forEach(m => {
-        if (m.homeScore === "" || m.awayScore === "") return;
-        const hs = Number(m.homeScore), as = Number(m.awayScore);
-        if (Number.isNaN(hs) || Number.isNaN(as)) return;
-        const h = stats[m.home], a = stats[m.away];
-        if (!h || !a) return;
+    const parseScore = value => {
+      if (typeof value !== "number" && typeof value !== "string") return null;
+      if (typeof value === "string" && !value.trim()) return null;
+      const score = Number(value);
+      return Number.isSafeInteger(score) && score >= 0 ? score : null;
+    };
+
+    const getMatchScores = match => {
+      const home = parseScore(match.homeScore), away = parseScore(match.awayScore);
+      return home === null || away === null ? null : [home, away];
+    };
+
+    const isGroupComplete = group => group.teams.length > 0 && group.matches.every(m => getMatchScores(m) !== null);
+
+    const calculateStats = (teams, matches) => {
+      const stats = new Map(teams.map(team => [team, { team, p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, gd: 0, pts: 0 }]));
+      matches.forEach(match => {
+        const scores = getMatchScores(match);
+        const h = stats.get(match.home), a = stats.get(match.away);
+        // A mini-table counts only matches played between its own teams.
+        if (!scores || !h || !a) return;
+        const [hs, as] = scores;
         h.p++; a.p++; h.gf += hs; h.ga += as; a.gf += as; a.ga += hs;
         if (hs > as) { h.w++; h.pts += 3; a.l++; }
         else if (hs < as) { a.w++; a.pts += 3; h.l++; }
-        else { h.d++; a.d++; h.pts += 1; a.pts += 1; }
+        else { h.d++; a.d++; h.pts++; a.pts++; }
       });
-      return Object.values(stats).map(s => ({ ...s, gd: s.gf - s.ga }))
-        .sort((a, b) => b.pts - a.pts || b.gd - a.gd || b.gf - a.gf || a.team.localeCompare(b.team));
+      stats.forEach(row => { row.gd = row.gf - row.ga; });
+      return stats;
+    };
+
+    const splitTiedRows = (rows, compare) => {
+      const blocks = [];
+      [...rows].sort(compare).forEach(row => {
+        const last = blocks[blocks.length - 1];
+        if (last && compare(last[0], row) === 0) last.push(row);
+        else blocks.push([row]);
+      });
+      return blocks;
+    };
+
+    const getTieKey = rows => JSON.stringify(rows.map(row => row.team).sort());
+    const getGroupResultsSignature = group => JSON.stringify({
+      teams: [...group.teams].sort(),
+      matches: group.matches.map(match => [match.home, match.away, getMatchScores(match)])
+    });
+
+    const getValidLot = (group, rows) => {
+      if (!isGroupComplete(group)) return null;
+      const key = getTieKey(rows), signature = getGroupResultsSignature(group);
+      const teams = new Set(rows.map(row => row.team));
+      return (Array.isArray(group.tieBreakLots) ? group.tieBreakLots : []).find(lot =>
+        lot && lot.key === key && lot.signature === signature && Array.isArray(lot.order) &&
+        lot.order.length === rows.length && new Set(lot.order).size === rows.length &&
+        lot.order.every(team => teams.has(team))
+      ) || null;
+    };
+
+    const computeStandings = group => {
+      const overall = [...calculateStats(group.teams, group.matches).values()];
+      const finishTie = rows => {
+        if (rows.length < 2) return rows;
+        const lot = getValidLot(group, rows);
+        if (lot) {
+          const byTeam = new Map(rows.map(row => [row.team, row]));
+          return lot.order.map(team => ({ ...byTeam.get(team), lotResolved: true }));
+        }
+        // Preserve display order, but share the rank until a real draw is recorded.
+        const tieKey = getTieKey(rows);
+        return rows.map(row => ({ ...row, tieKey }));
+      };
+      const rankHeadToHead = rows => {
+        if (rows.length < 2) return rows;
+        const mini = calculateStats(rows.map(row => row.team), group.matches);
+        const blocks = splitTiedRows(rows, (a, b) => {
+          const x = mini.get(a.team), y = mini.get(b.team);
+          return y.pts - x.pts || y.gd - x.gd || y.gf - x.gf;
+        });
+        if (blocks.length > 1) {
+          // Reapply all three H2H criteria only to the remaining tied subset.
+          return blocks.flatMap(block => rankHeadToHead(block));
+        }
+        // If H2H cannot separate them, use overall GD, then overall goals.
+        // Do not restart H2H after separation by these overall criteria.
+        return splitTiedRows(rows, (a, b) => b.gd - a.gd || b.gf - a.gf).flatMap(finishTie);
+      };
+      const ranked = splitTiedRows(overall, (a, b) => b.pts - a.pts).flatMap(rankHeadToHead);
+      let previous = null;
+      return ranked.map((row, index) => {
+        const rank = row.tieKey && previous && row.tieKey === previous.tieKey ? previous.rank : index + 1;
+        previous = { ...row, rank };
+        return previous;
+      });
+    };
+
+    const getPendingTies = standings => {
+      const ties = new Map();
+      standings.forEach(row => {
+        if (!row.tieKey) return;
+        if (!ties.has(row.tieKey)) ties.set(row.tieKey, []);
+        ties.get(row.tieKey).push(row);
+      });
+      return [...ties.values()];
+    };
+
+    const getQualificationStatus = () => {
+      const groups = state.groups.filter(group => group.teams.length);
+      if (!groups.length) return { ready: false, reason: "Jana kumpulan dan masukkan pasukan dahulu." };
+      const incomplete = groups.find(group => !isGroupComplete(group));
+      if (incomplete) return { ready: false, reason: `Lengkapkan semua perlawanan kumpulan dahulu (${incomplete.name}).` };
+      const pending = groups.find(group => getPendingTies(computeStandings(group)).length);
+      if (pending) return { ready: false, reason: `Selesaikan cabutan undi di ${pending.name} dahulu.` };
+      const qualified = groups.flatMap(group => computeStandings(group).slice(0, state.qualifyCount).map(row => row.team));
+      if (qualified.length < 2) return { ready: false, reason: "Tidak cukup pasukan layak." };
+      return { ready: true, qualified, reason: "Semua keputusan kumpulan lengkap dan kedudukan telah dimuktamadkan." };
+    };
+
+    const recordTieBreakLot = (gIdx, tieKey, order) => {
+      if (userRole !== "admin") return false;
+      const group = state.groups[gIdx];
+      if (!group || !isGroupComplete(group)) { showToast("Lengkapkan semua perlawanan kumpulan dahulu."); return false; }
+      const rows = getPendingTies(computeStandings(group)).find(tie => tie[0].tieKey === tieKey);
+      if (!rows) { showToast("Kedudukan sudah berubah. Semak semula carta."); return false; }
+      const teams = new Set(rows.map(row => row.team));
+      if (order.length !== rows.length || new Set(order).size !== rows.length || !order.every(team => teams.has(team))) {
+        showToast("Pilih setiap pasukan sekali sahaja mengikut keputusan cabutan."); return false;
+      }
+      const oldLots = Array.isArray(group.tieBreakLots) ? group.tieBreakLots : [];
+      group.tieBreakLots = [...oldLots.filter(lot => lot && lot.key !== tieKey), {
+        key: tieKey, order: [...order], signature: getGroupResultsSignature(group), recordedAt: Date.now()
+      }];
+      syncLive();
+      renderAll();
+      showToast("Keputusan cabutan undi direkodkan.");
+      return true;
+    };
+
+    const updateGroupScore = (gIdx, mIdx, side, input) => {
+      if (userRole !== "admin") return;
+      const match = state.groups[gIdx].matches[mIdx];
+      const raw = input.value.trim(), score = parseScore(raw);
+      if (raw && score === null) {
+        input.value = match[side];
+        showToast("Skor mesti nombor bulat 0 atau lebih.");
+        return;
+      }
+      const value = raw === "" ? "" : String(score);
+      if (String(match[side] ?? "") === value) return;
+      match[side] = value;
+      // A changed result invalidates all previous lot records for this group.
+      delete state.groups[gIdx].tieBreakLots;
+      syncLive();
+      renderAll();
     };
     const el = (tag, cls, txt) => {
       const node = document.createElement(tag);
@@ -504,12 +658,11 @@ Team H</textarea>
     });
 
     $("btnAdvanceKnockout").addEventListener("click", () => {
-      if (!state.groups.length) return;
-      const qualified = [];
-      state.groups.forEach(g => {
-        computeStandings(g).slice(0, state.qualifyCount).forEach(r => qualified.push(r.team));
-      });
-      if (qualified.length < 2) return showToast("Tidak cukup pasukan layak.");
+      if (userRole !== "admin") return;
+      const status = getQualificationStatus();
+      if (!status.ready) return showToast(status.reason);
+      if (state.bracket.length && !confirm("Jana semula bracket daripada kedudukan terkini? Semua skor kalah mati sedia ada akan diganti.")) return;
+      const qualified = status.qualified;
       state.bracket = buildKnockoutRounds(qualified);
       syncLive();
       renderAll();
@@ -526,6 +679,69 @@ Team H</textarea>
       renderAll();
       showToast("Semua data kejohanan telah direset.");
     });
+
+    const renderTieBreakLots = (group, gIdx, standings, body) => {
+      if (!isGroupComplete(group)) return;
+      getPendingTies(standings).forEach(rows => {
+        const panel = el("div", "lot-panel");
+        panel.appendChild(el("h3", "", "Seri — menunggu cabutan undi"));
+        panel.appendChild(el("p", "", `Kedudukan ${rows[0].rank}–${rows[0].rank + rows.length - 1}: ${rows.map(row => row.team).join(", ")}. Semua kriteria statistik masih sama.`));
+        if (userRole === "admin") {
+          panel.appendChild(el("p", "", "Buat cabutan undi bersama penganjur, kemudian pilih susunan keputusan di bawah. Setiap pasukan mesti dipilih sekali sahaja."));
+          const fields = el("div", "lot-fields"), selects = [];
+          rows.forEach((row, index) => {
+            const field = el("div");
+            const id = `lot-${gIdx}-${rows[0].rank}-${index}`;
+            const label = el("label", "", `Kedudukan ${rows[0].rank + index}`);
+            label.htmlFor = id;
+            const select = el("select");
+            select.id = id;
+            const empty = el("option", "", "Pilih pasukan…");
+            empty.value = "";
+            select.appendChild(empty);
+            rows.forEach(candidate => {
+              const option = el("option", "", candidate.team);
+              option.value = candidate.team;
+              select.appendChild(option);
+            });
+            selects.push(select);
+            field.append(label, select);
+            fields.appendChild(field);
+          });
+          const save = el("button", "secondary-btn", "Simpan Keputusan Cabutan");
+          save.type = "button";
+          save.onclick = () => recordTieBreakLot(gIdx, rows[0].tieKey, selects.map(select => select.value));
+          panel.append(fields, save);
+        } else {
+          panel.appendChild(el("p", "", "Menunggu admin merekodkan keputusan cabutan undi."));
+        }
+        body.appendChild(panel);
+      });
+
+      (Array.isArray(group.tieBreakLots) ? group.tieBreakLots : []).forEach(lot => {
+        if (!lot || !Array.isArray(lot.order)) return;
+        const rows = lot.order.map(team => standings.find(row => row.team === team)).filter(Boolean);
+        if (rows.length < 2 || !rows.every(row => row.lotResolved) || getValidLot(group, rows) !== lot) return;
+        const panel = el("div", "lot-panel");
+        panel.appendChild(el("h3", "", "Cabutan undi direkodkan"));
+        const list = el("ol");
+        list.start = rows[0].rank;
+        lot.order.forEach(team => list.appendChild(el("li", "", team)));
+        panel.appendChild(list);
+        if (userRole === "admin") {
+          const edit = el("button", "secondary-btn", "Betulkan Rekod Cabutan");
+          edit.type = "button";
+          edit.onclick = () => {
+            if (userRole !== "admin" || !confirm("Padam rekod cabutan ini untuk masukkan semula keputusan yang betul?")) return;
+            state.groups[gIdx].tieBreakLots = state.groups[gIdx].tieBreakLots.filter(item => item.key !== lot.key);
+            syncLive();
+            renderAll();
+          };
+          panel.appendChild(edit);
+        }
+        body.appendChild(panel);
+      });
+    };
 
     const renderGroupsDOM = () => {
       const wrap = $("groupsContainer");
@@ -567,11 +783,26 @@ Team H</textarea>
         infoBox.hidden = true;
         infoBox.style.cssText = "padding:14px 18px;background:rgba(86,168,255,.08);border-bottom:1px solid var(--line);font-size:12px;color:var(--text);line-height:1.7;";
         const line1 = el("div", "", "Singkatan: P = Perlawanan | M = Menang (3 Mata) | S = Seri (1 Mata) | K = Kalah (0 Mata) | JG = Jaringan Gol | GB = Gol Bolos | PG = Perbezaan Gol (JG - GB) | MATA = Jumlah Mata");
-        const line2 = el("div", "", "Sistem Tie-Breaker (Jika Mata Seri): 1. Perbezaan Gol (PG) tertinggi → 2. Jaringan Gol (JG) terbanyak → 3. Susunan abjad (A-Z).");
+        const line2 = el("div", "", "Susunan Kedudukan: 1. Mata keseluruhan tertinggi → 2. Mata head-to-head tertinggi → 3. Perbezaan gol head-to-head terbaik → 4. Jaringan gol head-to-head terbanyak → 5. Perbezaan gol keseluruhan terbaik → 6. Jaringan gol keseluruhan terbanyak → 7. Cabutan undi (direkodkan oleh admin).");
         line2.style.cssText = "margin-top:6px;color:var(--accent);font-weight:700;";
-        infoBox.append(line1, line2);
+        const line3 = el("div", "", "Head-to-head hanya mengira perlawanan antara pasukan yang sama mata. Jika 3 pasukan atau lebih terikat, sistem bina carta kecil sesama mereka. Selepas tiga kriteria head-to-head digunakan, jika sebahagian pasukan masih terikat, tiga kriteria itu diulang untuk pasukan yang masih terikat sahaja sebelum melihat statistik keseluruhan.");
+        const line4 = el("div", "", "Jika masih seri selepas semua kriteria statistik, pasukan berkongsi kedudukan (tanda =) dan menunggu cabutan undi. Abjad nama tidak menentukan kedudukan. Admin merekod keputusan cabutan sebenar; sistem tidak membuat cabutan automatik. Perubahan skor membatalkan rekod cabutan kumpulan itu.");
+        const line5 = el("div", "", "Kedudukan semasa kumpulan belum selesai adalah sementara. Lengkapkan semua perlawanan dan selesaikan semua cabutan undi sebelum menghantar pasukan layak ke kalah mati. Format ini ialah peraturan kejohanan ini; kad disiplin dan ranking FIFA tidak digunakan.");
+        [line3, line4, line5].forEach(line => { line.style.marginTop = "6px"; });
+        infoBox.append(line1, line2, line3, line4, line5);
         infoBtn.onclick = () => { infoBox.hidden = !infoBox.hidden; };
         const body = el("div", "card-body");
+        const standings = computeStandings(g);
+        const complete = isGroupComplete(g);
+        const pending = getPendingTies(standings);
+        const finished = g.matches.filter(match => getMatchScores(match) !== null).length;
+        const status = el("div", `group-status${complete && pending.length ? " pending" : ""}`,
+          !g.teams.length ? "Tiada pasukan dalam kumpulan ini." :
+          !complete ? `Kedudukan sementara — ${finished}/${g.matches.length} perlawanan selesai. Kelayakan belum dimuktamadkan.` :
+          pending.length ? "Seri — menunggu cabutan undi. Pasukan yang masih terikat berkongsi kedudukan (tanda =)." :
+          "Semua perlawanan selesai. Kedudukan kumpulan telah dimuktamadkan.");
+        status.setAttribute("role", "status");
+        body.appendChild(status);
         const tblWrap = el("div");
         tblWrap.style.cssText = "overflow-x:auto;margin-bottom:18px;";
         const table = el("table");
@@ -583,11 +814,14 @@ Team H</textarea>
         thead.appendChild(hRow);
 
         const tbody = el("tbody");
-        computeStandings(g).forEach((r, idx) => {
-          const tr = el("tr", state.format === "group_knockout" && idx < state.qualifyCount ? "qualify" : "");
-          const cells = [idx + 1, r.team, r.p, r.w, r.d, r.l, r.gf, r.ga, r.gd > 0 ? `+${r.gd}` : r.gd, r.pts];
+        standings.forEach((r, idx) => {
+          const qualified = complete && !pending.length && state.format === "group_knockout" && idx < state.qualifyCount;
+          const tr = el("tr", r.tieKey ? "tie-pending" : qualified ? "qualify" : "");
+          const cells = [r.tieKey ? `${r.rank}=` : r.rank, r.team, r.p, r.w, r.d, r.l, r.gf, r.ga, r.gd > 0 ? `+${r.gd}` : r.gd, r.pts];
           cells.forEach((val, cIdx) => {
             const td = el("td", cIdx === 1 ? "team-col" : "", val);
+            if (cIdx === 1 && r.tieKey) td.appendChild(el("span", "tie-label", complete ? "Menunggu cabutan undi" : "Seri sementara"));
+            if (cIdx === 1 && r.lotResolved) td.appendChild(el("span", "tie-label", "Diputuskan melalui cabutan undi"));
             if (cIdx === 9) td.style.cssText = "font-weight:900;color:var(--accent);";
             tr.appendChild(td);
           });
@@ -598,8 +832,9 @@ Team H</textarea>
 
         const matchGrid = el("div", "match-list");
         g.matches.forEach((m, mIdx) => {
-          const hs = m.homeScore === "" ? null : Number(m.homeScore);
-          const as = m.awayScore === "" ? null : Number(m.awayScore);
+          const scores = getMatchScores(m);
+          const hs = scores ? scores[0] : null;
+          const as = scores ? scores[1] : null;
           const mCard = el("div", "match-card");
           const meta = el("div", "match-meta");
           meta.append(el("span", "", `Perlawanan #${mIdx + 1}`), el("span", "", hs !== null && as !== null ? "Tamat" : "Belum Main"));
@@ -612,11 +847,13 @@ Team H</textarea>
           if (userRole === "admin") {
             midEl = el("div", "score-box");
             const inH = el("input", "score-input");
-            inH.type = "number"; inH.min = "0"; inH.value = m.homeScore;
-            inH.onchange = e => { state.groups[gIdx].matches[mIdx].homeScore = e.target.value; syncLive(); renderAll(); };
+            inH.type = "number"; inH.min = "0"; inH.step = "1"; inH.value = m.homeScore;
+            inH.setAttribute("aria-label", `Skor ${m.home} menentang ${m.away}`);
+            inH.onchange = e => updateGroupScore(gIdx, mIdx, "homeScore", e.target);
             const inA = el("input", "score-input");
-            inA.type = "number"; inA.min = "0"; inA.value = m.awayScore;
-            inA.onchange = e => { state.groups[gIdx].matches[mIdx].awayScore = e.target.value; syncLive(); renderAll(); };
+            inA.type = "number"; inA.min = "0"; inA.step = "1"; inA.value = m.awayScore;
+            inA.setAttribute("aria-label", `Skor ${m.away} menentang ${m.home}`);
+            inA.onchange = e => updateGroupScore(gIdx, mIdx, "awayScore", e.target);
             midEl.append(inH, el("span", "", "-"), inA);
           } else {
             midEl = el("div", "score-badge", `${m.homeScore === "" ? "-" : m.homeScore} : ${m.awayScore === "" ? "-" : m.awayScore}`);
@@ -626,7 +863,9 @@ Team H</textarea>
           matchGrid.appendChild(mCard);
         });
 
-        body.append(tblWrap, matchGrid);
+        body.appendChild(tblWrap);
+        renderTieBreakLots(g, gIdx, standings, body);
+        body.appendChild(matchGrid);
              card.append(head, infoBox, body);
         wrap.appendChild(card);
       });
@@ -688,6 +927,15 @@ Team H</textarea>
       $("tabGroupBtn").style.display = state.format === "knockout" ? "none" : "inline-block";
       $("tabBracketBtn").style.display = state.format === "league" ? "none" : "inline-block";
       $("advanceKnockoutWrap").style.display = state.format === "group_knockout" && state.groups.length ? "block" : "none";
+      const qualification = getQualificationStatus();
+      $("btnAdvanceKnockout").disabled = !qualification.ready;
+      $("advanceStatus").textContent = qualification.reason;
+      if (state.format === "group_knockout" && state.bracket.length) {
+        const entrants = state.bracket[0].matches.flatMap(match => [match.home, match.away]).filter(team => team !== "BYE");
+        if (!qualification.ready || JSON.stringify(entrants) !== JSON.stringify(qualification.qualified)) {
+          $("advanceStatus").textContent += " Bracket sedia ada belum disahkan mengikut kedudukan terkini; hantar semula selepas kedudukan dimuktamadkan.";
+        }
+      }
       renderGroupsDOM();
       renderBracketDOM();
     };
