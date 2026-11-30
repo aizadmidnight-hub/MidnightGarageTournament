@@ -228,14 +228,7 @@
           </div>
           <div class="card-body">
                       <div id="autoTeamsBox">
-              <textarea id="teamsTextarea" placeholder="Masukkan satu nama pasukan setiap baris...&#10;Team A&#10;Team B&#10;Team C&#10;Team D&#10;Team E&#10;Team F&#10;Team G&#10;Team H">Team A
-Team B
-Team C
-Team D
-Team E
-Team F
-Team G
-Team H</textarea>
+              <textarea id="teamsTextarea" placeholder="Masukkan satu nama pasukan setiap baris..."></textarea>
               <div style="color:var(--muted);font-size:12px;margin-top:8px;">Tip: Anda boleh salin terus senarai nama pasukan daripada keputusan <strong>Group Draw</strong> anda dan tampal di sini.</div>
             </div>
             <div id="manualGroupsBox" hidden></div>
@@ -321,7 +314,7 @@ Team H</textarea>
       assignMode: "auto",
       groupCount: 2,
       qualifyCount: 2,
-      teamsText: "Team A\nTeam B\nTeam C\nTeam D\nTeam E\nTeam F\nTeam G\nTeam H",
+      teamsText: "",
       groups: [],
       bracket: [],
       champion: ""
@@ -410,7 +403,7 @@ Team H</textarea>
         lbl.style.cssText = "display:block;font-size:11px;font-weight:800;color:var(--accent);margin-bottom:6px;text-transform:uppercase;";
         const ta = document.createElement("textarea");
         ta.style.minHeight = "130px";
-        ta.placeholder = `Team ${i * 2 + 1}\nTeam ${i * 2 + 2}`;
+        ta.placeholder = "Masukkan satu nama pasukan setiap baris...";
         ta.dataset.groupName = groupName;
         ta.value = oldValues[i] ?? (savedGroup?.teams || []).join("\n");
         ta.addEventListener("input", updateManualTotalCount);
@@ -872,13 +865,28 @@ Team H</textarea>
     });
 
     $("btnResetTourney").addEventListener("click", () => {
-      if (!confirm("Reset semua jadual dan keputusan kejohanan?")) return;
+      if (userRole !== "admin") return;
+      if (!confirm("Reset semua pasukan, kumpulan, jadual, skor dan bracket kejohanan?")) return;
+      state.teamsText = "";
       state.groups = [];
       state.bracket = [];
       state.champion = "";
+      $("teamsTextarea").value = "";
+      $("manualGroupsBox").replaceChildren();
+      closeTournamentDrawImport();
+      $("tournamentDrawFile").value = "";
+      $("tournamentDrawImportMessage").textContent = "";
+      $("tournamentDrawImportMessage").hidden = true;
+      $("importTournamentName").value = "";
+      $("importTournamentDrawPreview").replaceChildren();
+      $("importTournamentDrawStats").textContent = "";
+      $("importTournamentDrawError").textContent = "";
+      $("importTournamentDrawError").hidden = true;
+      updateFormVisibility();
       syncLive();
       renderAll();
-      showToast("Semua data kejohanan telah direset.");
+      switchTab("setupView");
+      showToast("Semua pasukan dan keputusan kejohanan telah dikosongkan.");
     });
 
     const renderTieBreakLots = (group, gIdx, standings, body) => {
