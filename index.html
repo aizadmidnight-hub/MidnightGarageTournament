@@ -71,6 +71,18 @@
     .lot-fields option { background: #12233a; color: var(--text); }
     button:disabled { opacity: .45; cursor: not-allowed; }
     #advanceStatus { margin: 0 0 10px; color: var(--warning); font-size: 13px; line-height: 1.6; }
+    .draw-import-box { padding: 14px; margin-top: 16px; border: 1px solid rgba(86,168,255,.35); border-radius: 14px; background: rgba(86,168,255,.06); }
+    .draw-import-box p { margin: 8px 0 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
+    .transfer-dialog { width: min(680px, calc(100% - 32px)); max-height: 90vh; overflow: auto; padding: 22px; border: 1px solid var(--line); border-radius: 18px; color: var(--text); background: #101f33; box-shadow: var(--shadow); }
+    .transfer-dialog::backdrop { background: rgba(0,0,0,.75); }
+    .transfer-dialog h2 { margin: 0 0 12px; font-size: 21px; }
+    .transfer-dialog p { font-size: 13px; line-height: 1.6; color: var(--muted); }
+    .transfer-groups { display: grid; gap: 10px; margin: 14px 0; }
+    .transfer-group { padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: rgba(255,255,255,.03); overflow-wrap: anywhere; }
+    .transfer-group h3 { margin: 0 0 6px; font-size: 14px; color: var(--accent); }
+    .transfer-group ol { margin: 0; padding-left: 22px; line-height: 1.7; font-size: 13px; }
+    .transfer-error { color: var(--warning) !important; }
+    .transfer-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; margin-top: 16px; }
     .match-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
     .match-card { border: 1px solid var(--line); border-radius: 14px; padding: 12px; background: rgba(255,255,255,.03); }
     .match-meta { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); font-weight: 800; margin-bottom: 8px; text-transform: uppercase; }
@@ -200,6 +212,12 @@
               <button id="btnGenerateTourney" class="primary-btn" type="button">Jana Jadual & Bracket</button>
               <button id="btnResetTourney" class="danger-btn" type="button">Reset Semua</button>
             </div>
+            <div class="draw-import-box">
+              <button id="importTournamentDrawBtn" class="secondary-btn" type="button">Import Hasil Draw</button>
+              <input id="tournamentDrawFile" type="file" accept=".json,application/json" hidden />
+              <p>Pilih fail daripada butang <strong>Export ke Tournament</strong> dalam sistem Draw. Nama kumpulan dan pasukan dikekalkan; jadual dijana dengan skor kosong.</p>
+              <p id="tournamentDrawImportMessage" role="status" aria-live="polite" hidden></p>
+            </div>
           </div>
         </article>
 
@@ -250,6 +268,25 @@ Team H</textarea>
   </main>
 
   <div id="toast" class="toast"></div>
+  <dialog id="importTournamentDrawDialog" class="transfer-dialog" aria-labelledby="importTournamentDrawTitle">
+    <h2 id="importTournamentDrawTitle">Semak Hasil Draw</h2>
+    <div class="field">
+      <label for="importTournamentName">Nama kejohanan</label>
+      <input id="importTournamentName" type="text" autocomplete="off" />
+    </div>
+    <div class="field">
+      <label for="importQualifyCount">Pasukan layak ke kalah mati bagi setiap kumpulan</label>
+      <select id="importQualifyCount"></select>
+    </div>
+    <p id="importTournamentDrawStats"></p>
+    <div id="importTournamentDrawPreview" class="transfer-groups"></div>
+    <p id="importTournamentDrawReplaceNote"></p>
+    <p id="importTournamentDrawError" class="transfer-error" role="alert" hidden></p>
+    <div class="transfer-actions">
+      <button id="cancelTournamentDrawImportBtn" class="secondary-btn" type="button">Batal</button>
+      <button id="applyTournamentDrawImportBtn" class="primary-btn" type="button">Import & Jana Jadual</button>
+    </div>
+  </dialog>
   <script>
   (() => {
     let liveRef = null;
@@ -281,12 +318,52 @@ Team H</textarea>
     let state = {
       title: "MIDNIGHT GARAGE TOURNAMENT",
       format: "group_knockout",
+      assignMode: "auto",
       groupCount: 2,
       qualifyCount: 2,
       teamsText: "Team A\nTeam B\nTeam C\nTeam D\nTeam E\nTeam F\nTeam G\nTeam H",
       groups: [],
       bracket: [],
       champion: ""
+    };
+
+    // Shared export/import contract. Only group names and team names are transferred.
+    const TOURNAMENT_DRAW_TYPE = "midnight-garage-group-draw";
+    const TOURNAMENT_DRAW_VERSION = 1;
+    const validateTournamentDraw = data => {
+      if (!data || data.type !== TOURNAMENT_DRAW_TYPE || data.version !== TOURNAMENT_DRAW_VERSION) {
+        throw new Error("Fail ini bukan hasil Export ke Tournament yang disokong.");
+      }
+      const readName = (value, label) => {
+        if (typeof value !== "string" || !value.trim() || /[\r\n\u0000]/.test(value)) {
+          throw new Error(`${label} mesti nama yang sah pada satu baris.`);
+        }
+        return value.trim();
+      };
+      const nameKey = value => value.normalize("NFC").toLocaleLowerCase("ms");
+      const tournamentName = readName(data.tournamentName, "Nama kejohanan");
+      if (!Array.isArray(data.groups) || !data.groups.length || data.groups.length > 16) {
+        throw new Error("Fail mesti mengandungi 1 hingga 16 kumpulan.");
+      }
+      const groupNames = new Set(), teamNames = new Map();
+      const groups = data.groups.map((group, index) => {
+        const name = readName(group?.name, `Nama kumpulan ${index + 1}`);
+        const groupKey = nameKey(name);
+        if (groupNames.has(groupKey)) throw new Error(`Nama kumpulan berulang: ${name}.`);
+        groupNames.add(groupKey);
+        if (!Array.isArray(group.teams) || group.teams.length < 2) {
+          throw new Error(`${name} memerlukan sekurang-kurangnya 2 pasukan.`);
+        }
+        const teams = group.teams.map((value, teamIndex) => {
+          const team = readName(value, `Nama pasukan ${teamIndex + 1} dalam ${name}`);
+          const key = nameKey(team);
+          if (teamNames.has(key)) throw new Error(`Pasukan "${team}" berulang (${teamNames.get(key)} dan ${name}). Semak hasil draw dahulu.`);
+          teamNames.set(key, name);
+          return team;
+        });
+        return { name, teams };
+      });
+      return { tournamentName, groups };
     };
 
     const $ = id => document.getElementById(id);
@@ -321,17 +398,21 @@ Team H</textarea>
       if (!box) return;
       const gCount = Number($("groupCountSelect").value) || 2;
       const oldValues = Array.from(box.querySelectorAll("textarea")).map(t => t.value);
+      const oldNames = Array.from(box.querySelectorAll("textarea")).map(t => t.dataset.groupName);
       box.innerHTML = "";
       box.style.cssText = "display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;";
       for (let i = 0; i < gCount; i++) {
         const wrap = document.createElement("div");
         const lbl = document.createElement("label");
-        lbl.textContent = `Kumpulan ${String.fromCharCode(65 + i)} (1 Pasukan / Baris)`;
+        const savedGroup = state.assignMode === "manual" ? state.groups[i] : null;
+        const groupName = oldNames[i] || savedGroup?.name || `Kumpulan ${String.fromCharCode(65 + i)}`;
+        lbl.textContent = `${groupName} (1 Pasukan / Baris)`;
         lbl.style.cssText = "display:block;font-size:11px;font-weight:800;color:var(--accent);margin-bottom:6px;text-transform:uppercase;";
         const ta = document.createElement("textarea");
         ta.style.minHeight = "130px";
         ta.placeholder = `Team ${i * 2 + 1}\nTeam ${i * 2 + 2}`;
-        ta.value = oldValues[i] || "";
+        ta.dataset.groupName = groupName;
+        ta.value = oldValues[i] ?? (savedGroup?.teams || []).join("\n");
         ta.addEventListener("input", updateManualTotalCount);
         wrap.append(lbl, ta);
         box.appendChild(wrap);
@@ -605,6 +686,123 @@ Team H</textarea>
       return node;
     };
 
+    let pendingTournamentDraw = null;
+    let tournamentDrawReadId = 0;
+
+    const closeTournamentDrawImport = () => {
+      tournamentDrawReadId++;
+      pendingTournamentDraw = null;
+      $("importTournamentDrawDialog").close();
+    };
+
+    const openTournamentDrawImport = payload => {
+      if (userRole !== "admin") return;
+      const data = validateTournamentDraw(payload);
+      pendingTournamentDraw = data;
+      $("importTournamentName").value = data.tournamentName;
+      const qualify = $("importQualifyCount");
+      qualify.replaceChildren();
+      const minTeams = Math.min(...data.groups.map(group => group.teams.length));
+      [1, 2, 4].filter(count => count <= minTeams).forEach(count => {
+        const option = el("option", "", `Top ${count} Setiap Kumpulan`);
+        option.value = String(count); qualify.appendChild(option);
+      });
+      qualify.value = String([1, 2, 4].includes(state.qualifyCount) && state.qualifyCount <= minTeams ? state.qualifyCount : 2);
+      const teamCount = data.groups.reduce((sum, group) => sum + group.teams.length, 0);
+      const matchCount = data.groups.reduce((sum, group) => sum + group.teams.length * (group.teams.length - 1) / 2, 0);
+      $("importTournamentDrawStats").textContent = `${data.groups.length} kumpulan · ${teamCount} pasukan · ${matchCount} perlawanan kumpulan. Format: Kumpulan + Kalah Mati.`;
+      const preview = $("importTournamentDrawPreview");
+      preview.replaceChildren();
+      data.groups.forEach(group => {
+        const card = el("section", "transfer-group");
+        card.appendChild(el("h3", "", `${group.name} (${group.teams.length} pasukan)`));
+        const list = el("ol");
+        group.teams.forEach(team => list.appendChild(el("li", "", team)));
+        card.appendChild(list); preview.appendChild(card);
+      });
+      const replacing = state.groups.length > 0 || state.bracket.length > 0;
+      $("importTournamentDrawReplaceNote").textContent = replacing ?
+        "Import ini akan menggantikan semua kumpulan, jadual, skor, rekod cabutan undi dan bracket kejohanan sedia ada. Semua skor baharu bermula kosong. Tekan Batal untuk kekalkan data lama." :
+        "Nama dan pembahagian kumpulan dikekalkan mengikut hasil draw. Jadual bermula dengan skor kosong. Peraturan tie-breaker sedia ada terus digunakan.";
+      $("importTournamentDrawReplaceNote").className = replacing ? "transfer-error" : "";
+      $("applyTournamentDrawImportBtn").textContent = replacing ? "Ganti Data & Jana Jadual" : "Import & Jana Jadual";
+      $("importTournamentDrawError").hidden = true;
+      if (!$("importTournamentDrawDialog").open) $("importTournamentDrawDialog").showModal();
+    };
+
+    const readTournamentDrawFile = async file => {
+      if (userRole !== "admin" || !file) return;
+      if ($("importTournamentDrawDialog").open) $("importTournamentDrawDialog").close();
+      const readId = ++tournamentDrawReadId;
+      pendingTournamentDraw = null;
+      const message = $("tournamentDrawImportMessage");
+      message.hidden = false;
+      message.className = "";
+      message.textContent = "Membaca hasil draw…";
+      try {
+        if (file.size > 2 * 1024 * 1024) throw new Error("Fail terlalu besar. Pilih fail hasil draw yang kurang daripada 2 MB.");
+        const text = await file.text();
+        if (readId !== tournamentDrawReadId || userRole !== "admin") return;
+        let payload;
+        try { payload = JSON.parse(text.replace(/^\uFEFF/, "")); }
+        catch { throw new Error("Fail tidak dapat dibaca. Pilih fail JSON daripada Export ke Tournament."); }
+        openTournamentDrawImport(payload);
+        message.textContent = "Hasil draw dibaca. Semak pratonton sebelum import.";
+      } catch (error) {
+        if (readId !== tournamentDrawReadId) return;
+        message.textContent = error.message;
+        message.className = "transfer-error";
+        showToast(error.message);
+      }
+    };
+
+    const applyTournamentDrawImport = () => {
+      if (userRole !== "admin" || !pendingTournamentDraw || !$("importTournamentDrawDialog").open) return;
+      try {
+        const data = validateTournamentDraw({
+          type: TOURNAMENT_DRAW_TYPE, version: TOURNAMENT_DRAW_VERSION,
+          tournamentName: $("importTournamentName").value, groups: pendingTournamentDraw.groups
+        });
+        const qualifyCount = Number($("importQualifyCount").value);
+        if (![1, 2, 4].includes(qualifyCount) || data.groups.some(group => qualifyCount > group.teams.length)) {
+          throw new Error("Pilih bilangan pasukan layak yang sesuai untuk setiap kumpulan.");
+        }
+        const groups = data.groups.map(group => ({ name: group.name, teams: [...group.teams], matches: buildRoundRobinMatches(group.teams) }));
+        state = { ...state, title: data.tournamentName, format: "group_knockout", assignMode: "manual",
+          groupCount: groups.length, qualifyCount, teamsText: groups.flatMap(group => group.teams).join("\n"),
+          groups, bracket: [], champion: "" };
+        $("formatSelect").value = state.format;
+        $("assignModeSelect").value = "manual";
+        $("groupCountSelect").value = String(state.groupCount);
+        $("qualifyCountSelect").value = String(qualifyCount);
+        $("manualGroupsBox").replaceChildren();
+        updateFormVisibility();
+        syncLive();
+        renderAll();
+        closeTournamentDrawImport();
+        switchTab("groupView");
+        $("tournamentDrawImportMessage").textContent = "Hasil draw berjaya diimport. Jadual perlawanan telah dijana.";
+        showToast("Hasil draw diimport dan jadual perlawanan dijana.");
+      } catch (error) {
+        $("importTournamentDrawError").textContent = error.message;
+        $("importTournamentDrawError").hidden = false;
+      }
+    };
+
+    $("importTournamentDrawBtn").addEventListener("click", () => {
+      if (userRole !== "admin") return;
+      $("tournamentDrawFile").value = "";
+      $("tournamentDrawFile").click();
+    });
+    $("tournamentDrawFile").addEventListener("change", event => {
+      const file = event.target.files[0];
+      event.target.value = "";
+      readTournamentDrawFile(file);
+    });
+    $("cancelTournamentDrawImportBtn").addEventListener("click", closeTournamentDrawImport);
+    $("importTournamentDrawDialog").addEventListener("cancel", () => { pendingTournamentDraw = null; tournamentDrawReadId++; });
+    $("applyTournamentDrawImportBtn").addEventListener("click", applyTournamentDrawImport);
+
         $("btnGenerateTourney").addEventListener("click", () => {
       const teams = getTeamList();
       const fmt = $("formatSelect").value;
@@ -614,6 +812,7 @@ Team H</textarea>
 
       state.title = $("tourneyNameInput").value.trim() || "MIDNIGHT GARAGE TOURNAMENT";
       state.format = fmt;
+      state.assignMode = isManual ? "manual" : "auto";
       state.groupCount = Number($("groupCountSelect").value);
       state.qualifyCount = Number($("qualifyCountSelect").value);
       state.teamsText = $("teamsTextarea").value;
@@ -639,6 +838,7 @@ Team H</textarea>
           let totalManual = 0;
           textareas.forEach((ta, idx) => {
             if (groups[idx]) {
+              groups[idx].name = ta.dataset.groupName || groups[idx].name;
               groups[idx].teams = [...new Set(ta.value.split(/\r?\n/).map(x => x.trim()).filter(Boolean))];
               totalManual += groups[idx].teams.length;
             }
@@ -649,6 +849,7 @@ Team H</textarea>
         }
 
         groups.forEach(g => g.matches = buildRoundRobinMatches(g.teams));
+        if (isManual) state.teamsText = groups.flatMap(group => group.teams).join("\n");
         state.groups = groups;
         syncLive();
         renderAll();
@@ -761,6 +962,11 @@ Team H</textarea>
             const newName = prompt("Masukkan nama baharu untuk kumpulan ini:", g.name);
             if (newName && newName.trim()) {
               state.groups[gIdx].name = newName.trim();
+              const manualInput = $("manualGroupsBox").querySelectorAll("textarea")[gIdx];
+              if (manualInput) {
+                manualInput.dataset.groupName = newName.trim();
+                manualInput.previousElementSibling.textContent = `${newName.trim()} (1 Pasukan / Baris)`;
+              }
               syncLive();
               renderAll();
               showToast("Nama kumpulan dikemas kini!");
@@ -951,6 +1157,7 @@ Team H</textarea>
         if (saved && saved.title) state = { ...state, ...saved };
       } catch (e) {}
       $("formatSelect").value = state.format;
+      $("assignModeSelect").value = state.assignMode === "manual" ? "manual" : "auto";
       $("groupCountSelect").value = String(state.groupCount);
       $("qualifyCountSelect").value = String(state.qualifyCount);
       updateFormVisibility();
@@ -974,6 +1181,7 @@ Team H</textarea>
           state = {
             title: data.title || "MIDNIGHT GARAGE TOURNAMENT",
             format: data.format || "group_knockout",
+            assignMode: data.assignMode || "auto",
             groupCount: data.groupCount || 2,
             qualifyCount: data.qualifyCount || 2,
             teamsText: data.teamsText || "",
