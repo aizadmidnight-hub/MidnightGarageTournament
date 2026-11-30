@@ -117,6 +117,27 @@
     .view-section { display: none; }
     .view-section.active { display: block; }
     @media (max-width: 850px) { .grid-2 { grid-template-columns: 1fr; } }
+    .match-list { grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr)); }
+    .match-row { grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); }
+    .score-input { width:48px !important;font-size:16px; }
+    .match-editor { display:flex;flex-direction:column;align-items:center;gap:8px; }
+    .match-editor.locked-result { flex-direction:row;justify-content:center;flex-wrap:wrap; }
+    .match-actions { display:flex;justify-content:center;gap:6px;flex-wrap:wrap; }
+    .match-actions button { padding:7px 9px;font-size:12px; }
+    .edit-result-btn,.standing-info-btn { min-width:32px;min-height:32px;border-radius:9px;border:1px solid var(--line);background:rgba(86,168,255,.12);color:var(--accent-2);font-weight:800; }
+    .standing-info-btn { margin-left:8px;flex-shrink:0; }
+    .standing-team { display:flex;align-items:center;justify-content:space-between;gap:5px; }
+    .result-note { margin:0;color:var(--muted);font-size:12px;line-height:1.5;max-width:260px; }
+    .warning { color:var(--warning); }
+    .penalty-editor { text-align:center;font-size:12px;color:var(--muted); }
+    .penalty-editor .score-box { margin-top:5px; }
+    .penalty-editor[hidden] { display:none; }
+    .penalty-result { font-size:12px;color:var(--accent-2); }
+    .bracket-score-area { padding:12px;border-top:1px solid var(--line); }
+    .bracket-review { padding:14px;margin-bottom:16px;background:rgba(255,189,74,.09);border:1px solid rgba(255,189,74,.5);border-radius:12px;color:var(--warning);font-size:14px;line-height:1.6; }
+    .reason-table-wrap { overflow-x:auto; }
+    #standingReasonBody { font-size:14px;line-height:1.7; } #standingReasonBody ol { padding-left:22px; } #standingReasonBody h3 { margin:18px 0 8px;font-size:16px;color:var(--accent); }
+    @media(max-width:400px) { .match-row { gap:5px; } .match-actions button { padding:6px;font-size:11px; } }
   </style>
 </head>
 <body>
@@ -158,8 +179,8 @@
       <button id="discardDraftsBtn" class="secondary-btn admin-only" type="button" hidden>Guna Data Terkini</button>
       <details>
         <summary>Info Penyegerakan Admin</summary>
-        <p>Semua admin dan penonton menerima kemas kini secara langsung apabila bersambung. Admin boleh mengemas kini perlawanan berbeza serentak. Skor disimpan apabila anda selesai mengisi sesuatu ruangan dan beralih ke ruangan lain. Tunggu status Berjaya disimpan sebelum menutup halaman.</p>
-        <p>Jika perlawanan sama telah diubah oleh admin lain, simpanan berdasarkan skor lama akan dihentikan untuk semakan. Draf yang masih ditaip kekal apabila perlawanan lain dikemas kini. Guna Data Terkini membuang draf pada peranti ini sahaja. Tetapan dan senarai pasukan dihantar melalui Jana Jadual; perubahan itu menggantikan jadual sedia ada selepas pengesahan. Semua admin perlu menggunakan versi MULTI-ADMIN 1 yang sama.</p>
+        <p>Semua admin dan penonton menerima kemas kini secara langsung apabila bersambung. Admin boleh mengemas kini perlawanan berbeza serentak. Isi kedua-dua skor dan tekan Sahkan Keputusan. Keputusan yang disahkan dikunci; tekan ✏️ untuk membetulkannya, kemudian Sahkan Semula. Tunggu status Berjaya disimpan sebelum menutup halaman.</p>
+        <p>Jika perlawanan sama telah diubah oleh admin lain, simpanan berdasarkan skor lama akan dihentikan untuk semakan. Draf yang masih ditaip kekal apabila perlawanan lain dikemas kini. Guna Data Terkini membuang draf pada peranti ini sahaja. Tetapan dan senarai pasukan dihantar melalui Jana Jadual; perubahan itu menggantikan jadual sedia ada selepas pengesahan. Semua admin perlu menggunakan versi TOURNAMENT 2 yang sama.</p>
       </details>
     </aside>
 
@@ -252,6 +273,7 @@
                       <div id="autoTeamsBox">
               <textarea id="teamsTextarea" placeholder="Masukkan satu nama pasukan setiap baris..."></textarea>
               <div style="color:var(--muted);font-size:12px;margin-top:8px;">Tip: Anda boleh salin terus senarai nama pasukan daripada keputusan <strong>Group Draw</strong> anda dan tampal di sini.</div>
+              <p id="knockoutByeInfo" class="result-note" style="max-width:none;margin-top:8px;" hidden>Kalah Mati Terus: BYE diagihkan seimbang dengan keutamaan mengikut susunan senarai pasukan. Gunakan Kocok Susunan sebelum menjana jika mahu susunan rawak.</p>
             </div>
             <div id="manualGroupsBox" hidden></div>
           </div>
@@ -273,9 +295,10 @@
       <article class="card">
         <div class="card-head">
           <h2>Carta Kalah Mati (Knockout Bracket)</h2>
-          <span style="font-size:12px;color:var(--muted);" class="admin-only">Masukkan skor untuk mara secara automatik ke pusingan seterusnya</span>
+          <span style="font-size:12px;color:var(--muted);" class="admin-only">Sahkan keputusan untuk mara; tekan ✏️ untuk membetulkan skor</span>
         </div>
         <div class="card-body">
+          <p id="bracketReviewNotice" class="bracket-review" role="status" hidden></p>
           <div id="bracketContainer" class="bracket-wrap"></div>
         </div>
       </article>
@@ -301,6 +324,12 @@
       <button id="cancelTournamentDrawImportBtn" class="secondary-btn" type="button">Batal</button>
       <button id="applyTournamentDrawImportBtn" class="primary-btn" type="button">Import & Jana Jadual</button>
     </div>
+  </dialog>
+  <dialog id="standingReasonDialog" class="transfer-dialog" aria-labelledby="standingReasonTitle">
+    <h2 id="standingReasonTitle">Sebab Kedudukan</h2>
+    <p id="standingReasonContext"></p>
+    <div id="standingReasonBody"></div>
+    <div class="transfer-actions"><button id="closeStandingReasonBtn" class="secondary-btn" type="button">Tutup</button></div>
   </dialog>
   <script>
   (() => {
@@ -338,6 +367,7 @@
     const STORAGE_KEY = "midnightGarageTourneyV1";
     const DEFAULT_TOURNAMENT_TITLE = "MIDNIGHT GARAGE TOURNAMENT";
     const QUALIFY_COUNTS = [1, 2, 3, 4];
+    const SYNC_PROTOCOL = 3;
     let userRole = null;
     let state = {
       title: DEFAULT_TOURNAMENT_TITLE,
@@ -349,6 +379,18 @@
       groups: [],
       bracket: [],
       champion: ""
+    };
+
+    const teamNameKey = value => value.normalize("NFC").toLocaleLowerCase("ms");
+    const validateTeamGroups = groups => {
+      const seen = new Map();
+      groups.forEach(group => group.teams.forEach(value => {
+        if (typeof value !== "string" || !value.trim() || /[\r\n\u0000]/.test(value)) throw new Error("Nama pasukan mesti nama yang sah pada satu baris.");
+        const name = value.trim(), key = teamNameKey(name);
+        if (["bye", "menunggu"].includes(key)) throw new Error(`Nama "${name}" digunakan oleh sistem. Masukkan nama pasukan sebenar.`);
+        if (seen.has(key)) throw new Error(`Pasukan "${name}" berulang (${seen.get(key)} dan ${group.name}). Setiap pasukan hanya boleh berada dalam satu kumpulan.`);
+        seen.set(key, group.name);
+      }));
     };
 
     // Shared export/import contract. Only group names and team names are transferred.
@@ -387,13 +429,14 @@
         });
         return { name, teams };
       });
+      validateTeamGroups(groups);
       return { tournamentName, groups };
     };
 
     const $ = id => document.getElementById(id);
     const esc = s => String(s || "").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
     const showToast = msg => { const t = $("toast"); t.textContent = msg; t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 2600); };
-    const getTeamList = () => [...new Set($("teamsTextarea").value.split(/\r?\n/).map(x => x.trim()).filter(Boolean))];
+    const getTeamList = () => $("teamsTextarea").value.split(/\r?\n/).map(x => x.trim()).filter(Boolean);
 
     // MULTI-ADMIN SYNC START. Transactions merge independent matches and reject stale edits.
     const copy = value => JSON.parse(JSON.stringify(value));
@@ -410,13 +453,18 @@
         if (!Array.isArray(value)) throw new Error("INVALID_TOURNAMENT");
         return copy(value);
       };
+      const normalizeMatch = (match, knockout = false) => {
+        if (!match || typeof match.home !== "string" || typeof match.away !== "string") throw new Error("INVALID_MATCH");
+        return { ...match, ...(knockout ? { homePenalty: String(match.homePenalty ?? ""), awayPenalty: String(match.awayPenalty ?? "") } : {}), homeScore: String(match.homeScore ?? ""), awayScore: String(match.awayScore ?? ""),
+          confirmed: typeof match.confirmed === "boolean" ? match.confirmed : parseScore(match.homeScore) !== null && parseScore(match.awayScore) !== null };
+      };
       const groups = list(data.groups).map(group => {
         if (!group || typeof group.name !== "string") throw new Error("INVALID_TOURNAMENT");
-        const result = { ...group, teams: list(group.teams), matches: list(group.matches) };
+        const result = { ...group, teams: list(group.teams), matches: list(group.matches).map(m => normalizeMatch(m)) };
         if (!result.tieBreakLots?.length) delete result.tieBreakLots;
         return result;
       });
-      const bracket = list(data.bracket).map(round => ({ ...round, matches: list(round.matches) }));
+      const bracket = list(data.bracket).map(round => ({ ...round, matches: list(round.matches).map(m => normalizeMatch(m, true)) }));
       return {
         title: typeof data.title === "string" && data.title.trim() ? data.title : DEFAULT_TOURNAMENT_TITLE,
         format: ["group_knockout", "knockout", "league"].includes(data.format) ? data.format : "group_knockout",
@@ -436,9 +484,9 @@
       bracket: data.bracket.map((r, i) => r.matches.map(m => i ? m.id : [m.id, m.home, m.away]))
     });
     const groupResults = group => ({ teams: group.teams, matches: group.matches, tieBreakLots: group.tieBreakLots || [] });
-    const mergeTournamentChange = (raw, change) => {
+    const mergeTournamentChange = (raw, change, checkApproval = false) => {
       const current = readTournament(raw), meta = readSyncMeta(raw);
-      if (meta.protocol > 2) return { conflict: "Versi sistem telah berubah. Muat semula halaman." };
+      if (meta.protocol > SYNC_PROTOCOL) return { conflict: "Versi sistem telah berubah. Muat semula halaman." };
       if (meta.generation !== change.generation) return { conflict: "Jadual atau bracket telah diubah oleh admin lain. Semak data terkini dahulu." };
       const next = copy(current);
       if (change.kind === "replace") {
@@ -446,15 +494,31 @@
         return { data: copy(change.next), generation: meta.generation + 1 };
       }
       if (topology(current) !== change.topology) return { conflict: "Susunan pasukan atau perlawanan telah berubah. Semak data terkini dahulu." };
-      if (change.kind === "score") {
+      let impact = null;
+      if (change.kind === "match-result") {
         const matches = change.scope === "group" ? next.groups[change.outer]?.matches : next.bracket[change.outer]?.matches;
         const match = matches?.[change.match];
         if (!match || !same(match, change.expected)) return { conflict: "Keputusan telah diubah oleh admin lain. Semak keputusan terkini dahulu." };
-        if (!["homeScore", "awayScore"].includes(change.side) || (change.value !== "" && parseScore(change.value) === null)) throw new Error("INVALID_SCORE");
         if (change.scope === "knockout" && [match.home, match.away].some(team => team === "BYE" || team === "Menunggu")) return { conflict: "Pasukan perlawanan ini belum dimuktamadkan." };
-        match[change.side] = change.value;
-        if (change.scope === "group") delete next.groups[change.outer].tieBreakLots;
-        else next.bracket = propagateBracket(next.bracket, next);
+        if (change.scope === "knockout" && getBracketReview(current).stale) return { conflict: getBracketReview(current).reason };
+        if (!change.clear && (parseScore(change.homeScore) === null || parseScore(change.awayScore) === null)) throw new Error("INVALID_SCORE");
+        const needsPenalty = change.scope === "knockout" && !change.clear && Number(change.homeScore) === Number(change.awayScore);
+        if (needsPenalty && (parseScore(change.homePenalty) === null || parseScore(change.awayPenalty) === null || Number(change.homePenalty) === Number(change.awayPenalty))) throw new Error("INVALID_PENALTY");
+        match.homeScore = change.clear ? "" : String(parseScore(change.homeScore));
+        match.awayScore = change.clear ? "" : String(parseScore(change.awayScore));
+        if (change.scope === "knockout") {
+          match.homePenalty = needsPenalty ? String(parseScore(change.homePenalty)) : "";
+          match.awayPenalty = needsPenalty ? String(parseScore(change.awayPenalty)) : "";
+        }
+        match.confirmed = !change.clear;
+        if (change.scope === "group") {
+          if (same(match, change.expected)) return { data: next, generation: meta.generation };
+          delete next.groups[change.outer].tieBreakLots;
+          if (getBracketReview(next).stale) next.champion = "";
+          else if (next.bracket.length) next.bracket = propagateBracket(next.bracket, next);
+        } else next.bracket = propagateBracket(next.bracket, next);
+        impact = getResultImpact(current, next, change);
+        if (checkApproval && impact.requiresConfirm && impact.signature !== change.approvedImpact) return { conflict: "Keputusan pusingan seterusnya telah berubah. Semak kesannya dan sahkan pembetulan sekali lagi." };
       } else if (change.kind === "group-name") {
         const group = next.groups[change.group];
         if (!group || group.name !== change.expected) return { conflict: "Nama kumpulan telah diubah oleh admin lain. Semak data terkini dahulu." };
@@ -463,8 +527,10 @@
         const group = next.groups[change.group];
         if (!group || !same(groupResults(group), change.expected)) return { conflict: "Keputusan atau cabutan kumpulan telah berubah. Semak kedudukan terkini dahulu." };
         if (change.value.length) group.tieBreakLots = copy(change.value); else delete group.tieBreakLots;
+        if (getBracketReview(next).stale) next.champion = "";
+        else if (next.bracket.length) next.bracket = propagateBracket(next.bracket, next);
       } else throw new Error("UNKNOWN_CHANGE");
-      return { data: next, generation: meta.generation };
+      return { data: next, generation: meta.generation, impact };
     };
 
     let serverState = null, serverMeta = { protocol: 0, revision: 0, generation: 0 };
@@ -478,7 +544,7 @@
     const updateSyncControls = () => {
       const blocked = userRole !== "admin" || !hydrated || !hasConnection() || saving || !!syncError;
       document.querySelectorAll("#setupView button, #setupView input, #setupView select, #setupView textarea, [data-admin-write], .score-input, .lot-fields select, #applyTournamentDrawImportBtn, #importTournamentName, #importQualifyCount, #btnAdvanceKnockout").forEach(node => {
-        node.disabled = blocked || (node.id === "btnAdvanceKnockout" && !getQualificationStatus().ready);
+        node.disabled = blocked || (node.dataset.matchScope === "knockout" && getBracketReview(state).stale) || (node.id === "btnAdvanceKnockout" && !getQualificationStatus().ready);
       });
     };
     const updateSyncStatus = () => {
@@ -492,10 +558,10 @@
       else if (hydrated) {
         status = syncIssue ? "conflict" : "saved";
         label = syncIssue ? "PERLU SEMAKAN" : userRole === "admin" ? "TERKINI · ADMIN" : "TERKINI · LIVE";
-        message = syncIssue || (lastSaved ? `Berjaya disimpan pada ${lastSaved}. Semua admin dan penonton menerima kemas kini secara langsung.` : "Data terkini diterima. Kemas kini daripada admin lain akan dipaparkan secara automatik. MULTI-ADMIN 1");
+        message = syncIssue || (lastSaved ? `Berjaya disimpan pada ${lastSaved}. Semua admin dan penonton menerima kemas kini secara langsung.` : "Data terkini diterima. Kemas kini daripada admin lain akan dipaparkan secara automatik. TOURNAMENT 2");
         if (!syncIssue && userRole === "admin" && (setupDirty || scoreDrafts.size)) {
           status = "waiting"; label = "DRAF BELUM DISIMPAN";
-          message = scoreDrafts.size ? "Ada skor yang masih ditaip pada peranti ini. Selesaikan ruangan dan beralih ke ruangan lain untuk menyimpan; tunggu pengesahan server." : "Tetapan atau senarai pasukan pada peranti ini belum disimpan. Gunakan Jana Jadual untuk menghantar perubahan selepas menyemak kesannya pada jadual dan skor.";
+          message = scoreDrafts.size ? "Ada keputusan yang sedang disunting pada peranti ini. Isi kedua-dua skor dan tekan Sahkan Keputusan atau Sahkan Semula; tunggu pengesahan server." : "Tetapan atau senarai pasukan pada peranti ini belum disimpan. Gunakan Jana Jadual untuk menghantar perubahan selepas menyemak kesannya pada jadual dan skor.";
         }
       }
       $("liveStatusPill").dataset.status = status;
@@ -538,12 +604,16 @@
     };
     const acceptServerData = raw => {
       const meta = readSyncMeta(raw);
-      if (meta.protocol > 2 || (serverMeta.protocol === 2 && meta.protocol < 2)) {
-        syncError = "Versi data telah berubah. Pastikan semua admin menggunakan versi MULTI-ADMIN 1 yang sama, kemudian muat semula halaman.";
+      if (meta.protocol > SYNC_PROTOCOL || (serverMeta.protocol === SYNC_PROTOCOL && meta.protocol < SYNC_PROTOCOL)) {
+        syncError = "Versi data telah berubah. Pastikan semua admin menggunakan versi TOURNAMENT 2 yang sama, kemudian muat semula halaman.";
         hydrated = false; updateSyncStatus(); return false;
       }
       if (meta.revision < serverMeta.revision) return true;
       const next = readTournament(raw), changed = serverState && !same(serverState, next);
+      for (const [key,draft] of scoreDrafts) {
+        const match=getResultMatch(next,draft.scope,draft.outer,draft.match);
+        if(!match || match.home!==draft.expected.home || match.away!==draft.expected.away){scoreDrafts.delete(key);syncIssue=`Pasukan atau jadual telah berubah. Draf ${draft.expected.home} lwn ${draft.expected.away} tidak dihantar. Semak perlawanan terkini.`;}
+      }
       if (serverState && meta.generation !== serverMeta.generation && scoreDrafts.size) {
         scoreDrafts.clear(); syncIssue = "Jadual atau bracket telah berubah. Draf skor lama tidak dihantar. Semak perlawanan terkini.";
       }
@@ -593,22 +663,23 @@
     };
     const submitTournamentChange = change => {
       if (!canEditTournament()) return false;
-      const optimistic = mergeTournamentChange({ ...serverState, _sync: serverMeta }, change);
+      const optimistic = mergeTournamentChange({ ...serverState, _sync: serverMeta }, change, true);
       if (optimistic.conflict) { syncIssue = optimistic.conflict + (change.attempt ? ` Cubaan anda (${change.attempt}) belum disimpan.` : ""); state = copy(serverState); renderSyncedTournament(); return false; }
       saving = true; syncIssue = ""; lastSaved = ""; state = optimistic.data;
       renderSyncedTournament();
       let conflict = "";
       Promise.resolve().then(() => liveRef.transaction(raw => {
-        const result = mergeTournamentChange(raw, change);
+        const result = mergeTournamentChange(raw, change, true);
         if (result.conflict) { conflict = result.conflict; return; }
         conflict = "";
-        return { ...result.data, _sync: { protocol: 2, revision: readSyncMeta(raw).revision + 1, generation: result.generation },
+        return { ...result.data, _sync: { protocol: SYNC_PROTOCOL, revision: readSyncMeta(raw).revision + 1, generation: result.generation },
           updatedAt: firebase.database.ServerValue.TIMESTAMP };
       }, undefined, false)).then(result => {
         saving = false;
         acceptServerData(result.snapshot.val());
         state = copy(serverState);
         if (result.committed) {
+          if (change.kind === "match-result") scoreDrafts.delete(matchDraftKey(change.scope, change.outer, change.match));
           if (change.kind === "replace") { setupDirty = false; setupBase = null; scoreDrafts.clear(); }
           lastSaved = new Date().toLocaleTimeString("ms-MY"); syncIssue = "";
         } else {
@@ -634,42 +705,106 @@
       if (!setupDirty) setupBase = currentBase();
       setupDirty = true; updateSyncStatus();
     };
-    const bindScoreInput = (input, scope, outer, match, side) => {
-      const key = `${scope}:${outer}:${match}:${side}`;
-      input.dataset.scoreKey = key;
-      const draft = scoreDrafts.get(key);
-      if (draft) { input.value = draft.value; input.dataset.draft = "true"; }
-      let focusBase = null;
-      input.onfocus = () => {
-        if (saving || !hydrated || !serverState) return;
-        const row = scope === "group" ? state.groups[outer].matches[match] : state.bracket[outer].matches[match];
-        focusBase = { ...currentBase(), expected: copy(row) };
-      };
-      const remember = () => {
-        if (saving || !hydrated || !hasConnection()) return;
-        const existing = scoreDrafts.get(key);
-        const row = scope === "group" ? state.groups[outer].matches[match] : state.bracket[outer].matches[match];
-        scoreDrafts.set(key, existing ? { ...existing, value: input.value } : {
-          ...(focusBase || { ...currentBase(), expected: copy(row) }), kind: "score", scope, outer, match, side, value: input.value
-        });
-        input.dataset.draft = "true"; updateSyncStatus();
-      };
-      input.oninput = remember;
+    const matchDraftKey = (scope, outer, index) => `${scope}:${outer}:${index}`;
+    const getResultMatch = (data, scope, outer, index) => scope === "group" ? data.groups[outer]?.matches[index] : data.bracket[outer]?.matches[index];
+    const makeMatchDraft = (scope, outer, index) => {
+      const match = getResultMatch(state, scope, outer, index);
+      return { ...currentBase(), expected: copy(match), scope, outer, match: index,
+        homeScore: String(match.homeScore ?? ""), awayScore: String(match.awayScore ?? ""),
+        homePenalty: String(match.homePenalty ?? ""), awayPenalty: String(match.awayPenalty ?? ""), dirty: false };
     };
-    const saveScoreInput = (scope, outer, matchIndex, side, input) => {
-      if (!canEditTournament()) return;
-      const match = scope === "group" ? state.groups[outer].matches[matchIndex] : state.bracket[outer].matches[matchIndex];
-      const key = `${scope}:${outer}:${matchIndex}:${side}`, draft = scoreDrafts.get(key);
-      const raw = input.value.trim(), score = parseScore(raw);
-      if (input.validity?.badInput || (raw && score === null)) { showToast("Skor mesti nombor bulat 0 atau lebih."); return; }
-      const value = raw === "" ? "" : String(score);
-      const base = draft || { ...currentBase(), expected: copy(match) };
-      if (String(base.expected[side] ?? "") === value) { scoreDrafts.delete(key); input.dataset.draft = "false"; input.value = match[side]; updateSyncStatus(); return; }
-      const change = { ...base, kind: "score", scope, outer, match: matchIndex, side, value,
-        attempt: `${base.expected.home} lwn ${base.expected.away}: ${side === "homeScore" ? base.expected.home : base.expected.away} = ${value || "kosong"}` };
-      scoreDrafts.delete(key);
-      submitTournamentChange(change);
+    const beginMatchEdit = (scope, outer, index) => {
+      if (!canEditTournament() || (scope === "knockout" && getBracketReview(state).stale)) return;
+      scoreDrafts.set(matchDraftKey(scope, outer, index), makeMatchDraft(scope, outer, index));
+      renderSyncedTournament();
     };
+    const confirmMatchResult = (scope, outer, index, inputs, clear = false) => {
+      if (!canEditTournament()) return false;
+      const key = matchDraftKey(scope, outer, index), draft = scoreDrafts.get(key) || makeMatchDraft(scope, outer, index);
+      if (!clear && [inputs.homeScore, inputs.awayScore].some(node => node.validity?.badInput || parseScore(node.value.trim()) === null)) {
+        showToast("Isi kedua-dua skor dengan nombor bulat 0 atau lebih, kemudian tekan Sahkan Keputusan."); return false;
+      }
+      const hs = clear ? "" : String(parseScore(inputs.homeScore.value.trim())), as = clear ? "" : String(parseScore(inputs.awayScore.value.trim()));
+      const needsPenalty = !clear && scope === "knockout" && hs === as;
+      if (needsPenalty && [inputs.homePenalty, inputs.awayPenalty].some(node => node.validity?.badInput || parseScore(node.value.trim()) === null)) {
+        showToast("Skor kalah mati seri. Lengkapkan kedua-dua skor penalti."); return false;
+      }
+      const hp = needsPenalty ? String(parseScore(inputs.homePenalty.value.trim())) : "", ap = needsPenalty ? String(parseScore(inputs.awayPenalty.value.trim())) : "";
+      if (needsPenalty && hp === ap) { showToast("Keputusan penalti mesti mempunyai pemenang."); return false; }
+      const change = { ...draft, kind: "match-result", scope, outer, match: index, homeScore: hs, awayScore: as, homePenalty: hp, awayPenalty: ap, clear,
+        attempt: `${draft.expected.home} lwn ${draft.expected.away}: ${clear ? "kosongkan keputusan" : `${hs}–${as}${needsPenalty ? ` (penalti ${hp}–${ap})` : ""}`}` };
+      const preview = mergeTournamentChange({ ...serverState, _sync: serverMeta }, change);
+      if (preview.conflict) { syncIssue = preview.conflict + ` Cubaan anda (${change.attempt}) belum disimpan.`; renderSyncedTournament(); return false; }
+      if (same(preview.data, serverState)) { scoreDrafts.delete(key); renderSyncedTournament(); showToast("Keputusan tidak berubah."); return true; }
+      if (preview.impact?.requiresConfirm) {
+        if (!confirm(preview.impact.message)) return false;
+        change.approvedImpact = preview.impact.signature;
+      } else if (clear && !confirm("Kosongkan keputusan perlawanan ini dan tandakan Belum Main?")) return false;
+      return submitTournamentChange(change);
+    };
+    const renderMatchEditor = (scope, outer, index) => {
+      const match = getResultMatch(state, scope, outer, index), scores = getMatchScores(match);
+      const key = matchDraftKey(scope, outer, index), draft = scoreDrafts.get(key);
+      const wrap = el("div", "match-editor"), actions = el("div", "match-actions");
+      const unavailable = scope === "knockout" && (getBracketReview(state).stale || [match.home, match.away].some(team => ["BYE", "Menunggu"].includes(team)));
+      const badge = () => {
+        if (scope === "knockout" && (match.home === "BYE" || match.away === "BYE")) { wrap.appendChild(el("div", "score-badge", "BYE")); return; }
+        wrap.appendChild(el("div", "score-badge", scores ? `${scores[0]} : ${scores[1]}` : "- : -"));
+        if (scope === "knockout" && scores && scores[0] === scores[1] && parseScore(match.homePenalty) !== null && parseScore(match.awayPenalty) !== null) {
+          wrap.appendChild(el("div", "penalty-result", `Penalti ${match.homePenalty} : ${match.awayPenalty}`));
+        }
+      };
+      if (userRole !== "admin" || unavailable || (scores && !draft)) {
+        wrap.classList.add("locked-result");
+        badge();
+        if (userRole === "admin" && scores && !unavailable) {
+          const edit = el("button", "edit-result-btn", "✏️");
+          edit.type = "button"; edit.dataset.adminWrite = "true"; edit.dataset.matchScope = scope;
+          edit.setAttribute("aria-label", `Edit keputusan ${match.home} lawan ${match.away}`); edit.title = "Edit keputusan";
+          edit.onclick = () => beginMatchEdit(scope, outer, index); wrap.appendChild(edit);
+        }
+        return wrap;
+      }
+      const row = el("div", "score-box"), fields = {};
+      const input = (field, team, penalty = false) => {
+        const node = el("input", "score-input"); node.type = "number"; node.min = "0"; node.step = "1"; node.inputMode = "numeric";
+        node.value = draft ? draft[field] : match[field] ?? "";
+        node.dataset.scoreKey = `${key}:${field}`; node.dataset.matchScope = scope;
+        node.setAttribute("aria-label", `${penalty ? "Penalti" : "Skor"} ${team} menentang ${team === match.home ? match.away : match.home}`);
+        node.oninput = () => {
+          if (saving || !hydrated || !hasConnection()) return;
+          const buffer = scoreDrafts.get(key) || makeMatchDraft(scope, outer, index);
+          buffer[field] = node.value; buffer.dirty = true; scoreDrafts.set(key, buffer); node.dataset.draft = "true";
+          if (scope === "knockout") penaltyBox.hidden = !(parseScore(fields.homeScore.value) !== null && parseScore(fields.homeScore.value) === parseScore(fields.awayScore.value));
+          updateSyncStatus();
+        };
+        fields[field] = node; return node;
+      };
+      row.append(input("homeScore", match.home), el("span", "", "–"), input("awayScore", match.away));
+      wrap.appendChild(row);
+      const penaltyBox = el("div", "penalty-editor");
+      if (scope === "knockout") {
+        penaltyBox.appendChild(el("div", "", "Penalti (skor perlawanan seri)"));
+        const penaltyRow = el("div", "score-box"); penaltyRow.append(input("homePenalty", match.home, true), el("span", "", "–"), input("awayPenalty", match.away, true)); penaltyBox.appendChild(penaltyRow);
+        penaltyBox.hidden = !(parseScore(fields.homeScore.value) !== null && parseScore(fields.homeScore.value) === parseScore(fields.awayScore.value)); wrap.appendChild(penaltyBox);
+      }
+      if (draft && !same(match, draft.expected)) wrap.appendChild(el("p", "result-note warning", "Keputusan telah diubah oleh admin lain. Draf anda dikekalkan untuk semakan. Guna Data Terkini untuk membuka keputusan baharu."));
+      const save = el("button", "primary-btn confirm-result-btn", scores ? "Sahkan Semula" : "Sahkan Keputusan");
+      save.type = "button"; save.dataset.adminWrite = "true"; save.dataset.matchScope = scope;
+      save.setAttribute("aria-label", `${scores ? "Sahkan semula" : "Sahkan keputusan"} ${match.home} lawan ${match.away}`);
+      save.onclick = () => confirmMatchResult(scope, outer, index, fields); actions.appendChild(save);
+      if (draft) {
+        const cancel = el("button", "secondary-btn", "Batal"); cancel.type = "button"; cancel.dataset.localCancel = "true"; cancel.disabled = saving;
+        cancel.onclick = () => { if (!saving) { scoreDrafts.delete(key); renderSyncedTournament(); } }; actions.appendChild(cancel);
+        if (scores) {
+          const clear = el("button", "secondary-btn clear-result-btn", "Kosongkan"); clear.type = "button"; clear.dataset.adminWrite = "true"; clear.dataset.matchScope = scope;
+          clear.setAttribute("aria-label", `Kosongkan keputusan ${match.home} lawan ${match.away}`); clear.onclick = () => confirmMatchResult(scope, outer, index, fields, true); actions.appendChild(clear);
+        }
+      }
+      wrap.appendChild(actions);
+      return wrap;
+    };
+
     $("retrySyncBtn").addEventListener("click", () => {
       if (saving) return;
       if (realtimeAttached) { liveRef.off("value", onTournamentData); connectionRef.off("value", onConnection); realtimeAttached = false; }
@@ -738,6 +873,7 @@
       $("autoTeamsBox").hidden = fmt === "group_knockout" && isManual;
       $("manualGroupsBox").hidden = !(fmt === "group_knockout" && isManual);
       $("btnShuffleTeams").style.display = (fmt === "group_knockout" && isManual) ? "none" : "inline-block";
+      $("knockoutByeInfo").hidden = fmt !== "knockout";
       if (fmt === "group_knockout" && isManual) {
         renderManualGroupInputs();
       } else {
@@ -772,17 +908,29 @@
       let mNum = 1;
       for (let i = 0; i < teams.length; i++) {
         for (let j = i + 1; j < teams.length; j++) {
-          matches.push({ id: `m-${mNum++}`, home: teams[i], away: teams[j], homeScore: "", awayScore: "" });
+          matches.push({ id: `m-${mNum++}`, home: teams[i], away: teams[j], homeScore: "", awayScore: "", confirmed: false });
         }
       }
       return matches;
     };
 
     const buildKnockoutRounds = (teams) => {
+      if (teams.length < 2) return [];
       let size = 2;
       while (size < teams.length) size *= 2;
-      const seeded = [...teams];
-      while (seeded.length < size) seeded.push("BYE");
+      let seeded = [...teams];
+      if (teams.length < size) {
+        const byeCount = size - teams.length, pairCount = size / 2, bits = Math.log2(pairCount);
+        const order = Array.from({ length: pairCount }, (_, value) => {
+          let reversed = 0;
+          for (let bit = 0; bit < bits; bit++) { reversed = reversed * 2 + (value & 1); value >>= 1; }
+          return reversed;
+        });
+        const pairs = Array(pairCount); let nextTeam = 0;
+        for (let i = 0; i < byeCount; i++) pairs[order[i]] = [teams[nextTeam++], "BYE"];
+        for (let i = 0; i < pairCount; i++) if (!pairs[i]) pairs[i] = [teams[nextTeam++], teams[nextTeam++]];
+        seeded = pairs.flat();
+      }
 
       const rounds = [];
       let currentMatches = [];
@@ -792,7 +940,7 @@
         currentMatches.push({
           id: `r0-m${i / 2}`, home: h, away: a,
           homeScore: isBye ? (h === "BYE" ? 0 : 1) : "",
-          awayScore: isBye ? (a === "BYE" ? 0 : 1) : ""
+          awayScore: isBye ? (a === "BYE" ? 0 : 1) : "", homePenalty: "", awayPenalty: "", confirmed: isBye
         });
       }
       rounds.push({ name: size === 2 ? "Final" : size === 4 ? "Separuh Akhir" : size === 8 ? "Suku Akhir" : `Pusingan ${size}`, matches: currentMatches });
@@ -802,7 +950,7 @@
         const nextCount = prevCount / 2;
         const rName = nextCount === 1 ? "Final" : nextCount === 2 ? "Separuh Akhir" : nextCount === 4 ? "Suku Akhir" : `Pusingan ${nextCount * 2}`;
         const nextMatches = Array.from({ length: nextCount }, (_, idx) => ({
-          id: `r${rIdx}-m${idx}`, home: "Menunggu", away: "Menunggu", homeScore: "", awayScore: ""
+          id: `r${rIdx}-m${idx}`, home: "Menunggu", away: "Menunggu", homeScore: "", awayScore: "", homePenalty: "", awayPenalty: "", confirmed: false
         }));
         rounds.push({ name: rName, matches: nextMatches });
         prevCount = nextCount;
@@ -811,18 +959,24 @@
       return propagateBracket(rounds);
     };
 
+    const getKnockoutWinner = match => {
+      const real = team => team !== "BYE" && team !== "Menunggu";
+      if (match.away === "BYE" && real(match.home)) return match.home;
+      if (match.home === "BYE" && real(match.away)) return match.away;
+      if (!real(match.home) || !real(match.away)) return "Menunggu";
+      const scores = getMatchScores(match);
+      if (!scores) return "Menunggu";
+      if (scores[0] !== scores[1]) return scores[0] > scores[1] ? match.home : match.away;
+      const hp = parseScore(match.homePenalty), ap = parseScore(match.awayPenalty);
+      return hp !== null && ap !== null && hp !== ap ? hp > ap ? match.home : match.away : "Menunggu";
+    };
     const propagateBracket = (rounds, tournament = state) => {
       tournament.champion = "";
       for (let r = 0; r < rounds.length; r++) {
         const matches = rounds[r].matches;
         for (let m = 0; m < matches.length; m++) {
           const match = matches[m];
-          const hs = match.homeScore === "" ? null : Number(match.homeScore);
-          const as = match.awayScore === "" ? null : Number(match.awayScore);
-          let winner = "Menunggu";
-          if (match.away === "BYE" && match.home !== "Menunggu") winner = match.home;
-          else if (match.home === "BYE" && match.away !== "Menunggu") winner = match.away;
-          else if (hs !== null && as !== null && hs !== as) winner = hs > as ? match.home : match.away;
+          const winner = getKnockoutWinner(match);
 
           if (r + 1 < rounds.length) {
             const targetMatch = rounds[r + 1].matches[Math.floor(m / 2)];
@@ -831,6 +985,9 @@
               targetMatch[side] = winner;
               targetMatch.homeScore = "";
               targetMatch.awayScore = "";
+              targetMatch.homePenalty = "";
+              targetMatch.awayPenalty = "";
+              targetMatch.confirmed = false;
             }
           } else if (winner !== "Menunggu") {
             tournament.champion = winner;
@@ -848,6 +1005,7 @@
     };
 
     const getMatchScores = match => {
+      if (match.confirmed === false) return null;
       const home = parseScore(match.homeScore), away = parseScore(match.awayScore);
       return home === null || away === null ? null : [home, away];
     };
@@ -900,33 +1058,63 @@
 
     const computeStandings = group => {
       const overall = [...calculateStats(group.teams, group.matches).values()];
+      overall.forEach(row => { row.tieReasons = []; row.tieStages = []; row.hasPointTie = false; });
+      const metricNames = { pts: "mata head-to-head", gd: "perbezaan gol head-to-head", gf: "jaringan gol head-to-head" };
+      const describeBlocks = (blocks, stats, fields, names) => {
+        blocks.forEach((block, index) => {
+          for (const [neighbour, above] of [[blocks[index - 1], true], [blocks[index + 1], false]]) {
+            if (!neighbour) continue;
+            const own = stats.get(block[0].team), other = stats.get(neighbour[0].team);
+            const field = fields.find(key => own[key] !== other[key]);
+            if (!field) continue;
+            const peers = neighbour.map(row => row.team).join(", ");
+            block.forEach(row => row.tieReasons.push(`${above ? "Di belakang" : "Mengatasi"} ${peers} melalui ${names[field]}: ${own[field]} berbanding ${other[field]}.`));
+          }
+        });
+      };
       const finishTie = rows => {
         if (rows.length < 2) return rows;
         const lot = getValidLot(group, rows);
         if (lot) {
           const byTeam = new Map(rows.map(row => [row.team, row]));
-          return lot.order.map(team => ({ ...byTeam.get(team), lotResolved: true }));
+          return lot.order.map((team, index) => ({ ...byTeam.get(team), lotResolved: true,
+            tieReasons: [...byTeam.get(team).tieReasons, `Statistik masih sama. Keputusan cabutan undi penganjur: ${lot.order.join(" → ")}. Pasukan ini nombor ${index + 1} dalam blok seri tersebut.`] }));
         }
         // Preserve display order, but share the rank until a real draw is recorded.
         const tieKey = getTieKey(rows);
-        return rows.map(row => ({ ...row, tieKey }));
+        return rows.map(row => ({ ...row, tieKey,
+          tieReasons: [...row.tieReasons, isGroupComplete(group) ? "Semua kriteria statistik masih sama — menunggu cabutan undi. Pasukan ini berkongsi kedudukan." : "Semua kriteria setakat ini masih sama. Kedudukan sementara sehingga semua keputusan disahkan."] }));
       };
-      const rankHeadToHead = rows => {
+      const rankHeadToHead = (rows, repeated = false) => {
         if (rows.length < 2) return rows;
         const mini = calculateStats(rows.map(row => row.team), group.matches);
+        const peers = rows.map(row => row.team);
+        const stage = { label: repeated ? "Penilaian semula head-to-head" : "Carta kecil head-to-head", peers,
+          table: peers.map(team => ({ ...mini.get(team) })) };
+        rows.forEach(row => {
+          row.tieStages.push(stage);
+          if (repeated) row.tieReasons.push(`Head-to-head dinilai semula untuk ${peers.join(", ")} selepas pasukan lain dipisahkan.`);
+        });
         const blocks = splitTiedRows(rows, (a, b) => {
           const x = mini.get(a.team), y = mini.get(b.team);
           return y.pts - x.pts || y.gd - x.gd || y.gf - x.gf;
         });
         if (blocks.length > 1) {
+          describeBlocks(blocks, mini, ["pts", "gd", "gf"], metricNames);
           // Reapply all three H2H criteria only to the remaining tied subset.
-          return blocks.flatMap(block => rankHeadToHead(block));
+          return blocks.flatMap(block => rankHeadToHead(block, true));
         }
+        rows.forEach(row => row.tieReasons.push(`Mata, perbezaan gol dan jaringan gol head-to-head masih sama dalam kalangan ${peers.join(", ")}. Penilaian diteruskan ke statistik keseluruhan.`));
         // If H2H cannot separate them, use overall GD, then overall goals.
         // Do not restart H2H after separation by these overall criteria.
-        return splitTiedRows(rows, (a, b) => b.gd - a.gd || b.gf - a.gf).flatMap(finishTie);
+        const totalBlocks = splitTiedRows(rows, (a, b) => b.gd - a.gd || b.gf - a.gf);
+        describeBlocks(totalBlocks, new Map(rows.map(row => [row.team, row])), ["gd", "gf"], { gd: "perbezaan gol keseluruhan", gf: "jaringan gol keseluruhan" });
+        return totalBlocks.flatMap(finishTie);
       };
-      const ranked = splitTiedRows(overall, (a, b) => b.pts - a.pts).flatMap(rankHeadToHead);
+      const ranked = splitTiedRows(overall, (a, b) => b.pts - a.pts).flatMap(rows => {
+        if (rows.length > 1) rows.forEach(row => { row.hasPointTie = true; row.tieReasons.push(`${rows.map(item => item.team).join(", ")} sama-sama mempunyai ${row.pts} mata keseluruhan.`); });
+        return rankHeadToHead(rows);
+      });
       let previous = null;
       return ranked.map((row, index) => {
         const rank = row.tieKey && previous && row.tieKey === previous.tieKey ? previous.rank : index + 1;
@@ -1060,20 +1248,52 @@
       return { seeds, qualified: seeds.filter(team => team !== "BYE"), crossed, byeCount, description };
     };
 
-    const getQualificationStatus = () => {
-      const groups = state.groups.filter(group => group.teams.length);
+    const getQualificationStatus = (tournament = state) => {
+      const groups = tournament.groups.filter(group => group.teams.length);
+      try { validateTeamGroups(groups); } catch (error) { return { ready: false, reason: error.message }; }
       if (!groups.length) return { ready: false, reason: "Jana kumpulan dan masukkan pasukan dahulu." };
       const incomplete = groups.find(group => !isGroupComplete(group));
       if (incomplete) return { ready: false, reason: `Lengkapkan semua perlawanan kumpulan dahulu (${incomplete.name}).` };
       const pending = groups.find(group => getPendingTies(computeStandings(group)).length);
       if (pending) return { ready: false, reason: `Selesaikan cabutan undi di ${pending.name} dahulu.` };
-      const qualifiedGroups = groups.map(group => computeStandings(group).slice(0, state.qualifyCount).map(row => row.team));
-      const seeding = seedQualifiedGroups(qualifiedGroups, state.qualifyCount);
+      const qualifiedGroups = groups.map(group => computeStandings(group).slice(0, tournament.qualifyCount).map(row => row.team));
+      const seeding = seedQualifiedGroups(qualifiedGroups, tournament.qualifyCount);
       if (seeding.qualified.length < 2) return { ready: false, reason: "Tidak cukup pasukan layak." };
       const labels = groups.flatMap((group, index) => qualifiedGroups[index].map((team, rank) => ({
         team, label: `${rank === 0 ? "Juara" : rank === 1 ? "Naib Juara" : `Tempat ke-${rank + 1}`} ${group.name}`
       })));
       return { ready: true, ...seeding, labels, reason: "Semua keputusan kumpulan lengkap dan kedudukan telah dimuktamadkan. " + seeding.description };
+    };
+
+    const getBracketReview = (tournament = state) => {
+      if (!tournament.bracket.length) return { stale: false, reason: "" };
+      if (tournament.bracket.some(round => round.matches.some(match => match.home === "BYE" && match.away === "BYE"))) return { stale: true, reason: "Bracket lama mengandungi BYE lawan BYE. Jana semula jadual daripada senarai pasukan untuk susunan BYE yang seimbang." };
+      if (tournament.format === "knockout") {
+        try { validateTeamGroups([{ name: "Bracket Kalah Mati", teams: tournament.bracket[0].matches.flatMap(match => [match.home, match.away]).filter(team => team !== "BYE") }]); }
+        catch (error) { return { stale: true, reason: `Bracket perlu dijana semula. ${error.message}` }; }
+      }
+      if (tournament.format !== "group_knockout") return { stale: false, reason: "" };
+      const status = getQualificationStatus(tournament);
+      const slots = tournament.bracket[0].matches.flatMap(match => [match.home, match.away]);
+      const stale = !status.ready || JSON.stringify(slots) !== JSON.stringify(status.seeds);
+      return { stale, reason: stale ? "Bracket perlu disahkan semula mengikut keputusan kumpulan terkini. Skor kalah mati dikunci dan juara belum dimuktamadkan. Lengkapkan keputusan serta cabutan undi kumpulan, kemudian hantar semula pasukan layak untuk menjana bracket baharu." : "" };
+    };
+    const getResultImpact = (before, after, change) => {
+      const played = match => ![match.home, match.away].some(team => team === "BYE" || team === "Menunggu") && getMatchScores(match) !== null;
+      const affected = [];
+      const staleAfter = change.scope === "group" && getBracketReview(after).stale;
+      before.bracket.forEach((round, r) => round.matches.forEach((match, m) => {
+        if (change.scope === "knockout" && r <= change.outer) return;
+        const next = after.bracket[r]?.matches[m];
+        if (played(match) && (change.scope === "group" ? staleAfter : !next || match.home !== next.home || match.away !== next.away)) affected.push({ round: r, match: m, result: copy(match) });
+      }));
+      const requiresConfirm = affected.length > 0;
+      return { requiresConfirm,
+        signature: canonical({ affected, qualifiers: change.scope === "group" ? getQualificationStatus(after) : null }),
+        message: change.scope === "group" ?
+          "Pembetulan ini mengubah kelayakan atau susunan pasukan dalam bracket. Keputusan kalah mati sedia ada akan dikekalkan untuk semakan, skor kalah mati dikunci dan paparan juara dihentikan. Teruskan?" :
+          `Pemenang berubah. Skor ${affected.length} perlawanan pusingan seterusnya yang terjejas akan dikosongkan. Teruskan?`
+      };
     };
 
     const recordTieBreakLot = (gIdx, tieKey, order) => {
@@ -1093,15 +1313,37 @@
       return submitTournamentChange({ ...currentBase(), kind: "lots", group: gIdx, expected: copy(groupResults(group)), value });
     };
 
-    const updateGroupScore = (gIdx, mIdx, side, input) => {
-      saveScoreInput("group", gIdx, mIdx, side, input);
-    };
     const el = (tag, cls, txt) => {
       const node = document.createElement(tag);
       if (cls) node.className = cls;
       if (txt !== undefined && txt !== null) node.textContent = String(txt);
       return node;
     };
+
+    let standingReasonTarget = null;
+    const refreshStandingReason = () => {
+      if (!standingReasonTarget) return;
+      const group = state.groups[standingReasonTarget.group], row = group && computeStandings(group).find(item => item.team === standingReasonTarget.team);
+      if (!row) { standingReasonTarget = null; if ($("standingReasonDialog").open) $("standingReasonDialog").close(); return; }
+      $("standingReasonTitle").textContent = `${row.rank}${row.tieKey ? "=" : ""}. ${row.team}`;
+      $("standingReasonContext").textContent = `${group.name} · ${row.pts} mata · JG ${row.gf}, GB ${row.ga}, PG ${row.gd > 0 ? "+" : ""}${row.gd} keseluruhan. ${!isGroupComplete(group) ? "Kedudukan sementara — belum semua keputusan disahkan." : row.tieKey ? "Kedudukan masih terikat — menunggu cabutan undi." : "Kedudukan berdasarkan keputusan yang telah disahkan."}`;
+      const body = $("standingReasonBody"); body.replaceChildren();
+      const reasons = el("ol"); row.tieReasons.forEach(reason => reasons.appendChild(el("li", "", reason))); body.appendChild(reasons);
+      row.tieStages.forEach(stage => {
+        body.appendChild(el("h3", "", stage.label));
+        body.appendChild(el("p", "", `Perlawanan antara: ${stage.peers.join(", ")}.`));
+        const container = el("div", "reason-table-wrap"), table = el("table"), head = el("thead"), header = el("tr"), tbody = el("tbody");
+        ["Pasukan", "P", "Mata", "JG", "GB", "PG"].forEach(name => header.appendChild(el("th", "", name))); head.appendChild(header);
+        stage.table.forEach(stats => { const tr = el("tr"); [stats.team, stats.p, stats.pts, stats.gf, stats.ga, stats.gd > 0 ? `+${stats.gd}` : stats.gd].forEach(value => tr.appendChild(el("td", "", value))); tbody.appendChild(tr); });
+        table.append(head, tbody); container.appendChild(table); body.appendChild(container);
+      });
+    };
+    const showStandingReason = (group, team) => {
+      standingReasonTarget = { group, team }; refreshStandingReason();
+      if (standingReasonTarget && !$("standingReasonDialog").open) $("standingReasonDialog").showModal();
+    };
+    $("closeStandingReasonBtn").addEventListener("click", () => { standingReasonTarget = null; $("standingReasonDialog").close(); });
+    $("standingReasonDialog").addEventListener("cancel", () => { standingReasonTarget = null; });
 
     let pendingTournamentDraw = null;
     let tournamentDrawReadId = 0;
@@ -1224,62 +1466,39 @@
     $("importTournamentDrawDialog").addEventListener("cancel", () => { pendingTournamentDraw = null; tournamentDrawReadId++; });
     $("applyTournamentDrawImportBtn").addEventListener("click", applyTournamentDrawImport);
 
-        $("btnGenerateTourney").addEventListener("click", () => {
+    $("btnGenerateTourney").addEventListener("click", () => {
       if (!canEditTournament()) return;
-      const generationBase = setupBase || currentBase();
-      const teams = getTeamList();
-      const fmt = $("formatSelect").value;
-      const isManual = fmt === "group_knockout" && $("assignModeSelect").value === "manual";
-      if (!isManual && teams.length < 2) return showToast("Masukkan sekurang-kurangnya 2 pasukan.");
-      if (isManual && Array.from($("manualGroupsBox").querySelectorAll("textarea")).reduce((sum, ta) => sum + new Set(ta.value.split(/\r?\n/).map(x => x.trim()).filter(Boolean)).size, 0) < 2) return showToast("Masukkan pasukan ke dalam kumpulan dahulu.");
-      if ((state.groups.length || state.bracket.length) && !confirm("Jana jadual baharu? Semua skor sedia ada akan diganti.")) return;
-
-      state.title = $("tourneyNameInput").value.trim() || DEFAULT_TOURNAMENT_TITLE;
-      state.format = fmt;
-      state.assignMode = isManual ? "manual" : "auto";
-      state.groupCount = Number($("groupCountSelect").value);
-      state.qualifyCount = Number($("qualifyCountSelect").value);
-      state.teamsText = $("teamsTextarea").value;
-      state.groups = [];
-      state.bracket = [];
-      state.champion = "";
-
-      if (state.format === "knockout") {
-        state.bracket = buildKnockoutRounds(teams);
-        syncLive({ base: generationBase });
-        renderAll();
-        switchTab("bracketView");
-      } else {
-        const gCount = state.format === "league" ? 1 : Math.min(state.groupCount, 16);
-        const groups = Array.from({ length: gCount }, (_, i) => ({
-          name: gCount === 1 ? "Carta Liga" : `Kumpulan ${String.fromCharCode(65 + i)}`,
-          teams: [],
-          matches: []
-        }));
-
+      const generationBase = setupBase || currentBase(), teams = getTeamList();
+      const fmt = $("formatSelect").value, isManual = fmt === "group_knockout" && $("assignModeSelect").value === "manual";
+      const groupCount = fmt === "league" ? 1 : Math.max(1, Math.min(Number($("groupCountSelect").value) || 2, 16));
+      let groups = [];
+      try {
         if (isManual) {
           const textareas = Array.from($("manualGroupsBox").querySelectorAll("textarea"));
-          let totalManual = 0;
-          textareas.forEach((ta, idx) => {
-            if (groups[idx]) {
-              groups[idx].name = ta.dataset.groupName || groups[idx].name;
-              groups[idx].teams = [...new Set(ta.value.split(/\r?\n/).map(x => x.trim()).filter(Boolean))];
-              totalManual += groups[idx].teams.length;
-            }
-          });
-          if (totalManual < 2) return showToast("Masukkan pasukan ke dalam kumpulan dahulu.");
+          groups = Array.from({ length: groupCount }, (_, i) => ({
+            name: textareas[i]?.dataset.groupName || `Kumpulan ${String.fromCharCode(65 + i)}`,
+            teams: String(textareas[i]?.value || "").split(/\r?\n/).map(x => x.trim()).filter(Boolean), matches: []
+          }));
+          validateTeamGroups(groups);
+          if (groups.reduce((sum, group) => sum + group.teams.length, 0) < 2) throw new Error("Masukkan sekurang-kurangnya 2 pasukan ke dalam kumpulan.");
         } else {
-          teams.forEach((t, idx) => groups[idx % gCount].teams.push(t));
+          validateTeamGroups([{ name: "Senarai Pasukan", teams }]);
+          if (teams.length < 2) throw new Error("Masukkan sekurang-kurangnya 2 pasukan.");
+          if (fmt !== "knockout") {
+            groups = Array.from({ length: groupCount }, (_, i) => ({ name: groupCount === 1 ? "Carta Liga" : `Kumpulan ${String.fromCharCode(65 + i)}`, teams: [], matches: [] }));
+            teams.forEach((team, index) => groups[index % groupCount].teams.push(team));
+          }
         }
-
-        groups.forEach(g => g.matches = buildRoundRobinMatches(g.teams));
-        if (isManual) state.teamsText = groups.flatMap(group => group.teams).join("\n");
-        state.groups = groups;
-        syncLive({ base: generationBase });
-        renderAll();
-        switchTab("groupView");
-      }
+      } catch (error) { showToast(error.message); return; }
+      if ((state.groups.length || state.bracket.length) && !confirm("Jana jadual baharu? Semua skor sedia ada akan diganti.")) return;
+      groups.forEach(group => { group.matches = buildRoundRobinMatches(group.teams); });
+      const next = { ...state, title: $("tourneyNameInput").value.trim() || DEFAULT_TOURNAMENT_TITLE,
+        format: fmt, assignMode: isManual ? "manual" : "auto", groupCount, qualifyCount: Number($("qualifyCountSelect").value),
+        teamsText: isManual ? groups.flatMap(group => group.teams).join("\n") : teams.join("\n"),
+        groups, bracket: fmt === "knockout" ? buildKnockoutRounds(teams) : [], champion: "" };
+      state = next; syncLive({ base: generationBase }); renderAll(); switchTab(fmt === "knockout" ? "bracketView" : "groupView");
     });
+
 
     $("btnAdvanceKnockout").addEventListener("click", () => {
       if (!canEditTournament()) return;
@@ -1435,7 +1654,8 @@
         line6.style.marginTop = "6px";
         const line7 = el("div", "", "Penyegerakan Admin: perubahan yang disahkan server diterima oleh semua admin dan penonton secara langsung. Perlawanan berbeza boleh dikemas kini serentak. Simpanan berdasarkan keputusan lama bagi perlawanan sama akan dihentikan untuk semakan. Semak status simpanan sebelum menutup halaman.");
         line7.style.marginTop = "6px";
-        infoBox.append(line1, line2, line3, line4, line5, line6, line7);
+        const line8=el("div","","Pengesahan Skor: isi kedua-dua skor lalu tekan Sahkan Keputusan. Skor yang disahkan dikunci; tekan ✏️ untuk edit dan Sahkan Semula. Kedudukan serta kelayakan hanya menggunakan keputusan disahkan. Ikon ⓘ menerangkan sebab kedudukan pasukan yang sama mata, termasuk carta kecil head-to-head dan penilaian semula. Skor seri kalah mati diselesaikan melalui ruangan penalti berasingan. Jika kelayakan berubah selepas bracket dijana, skor kalah mati dikunci untuk semakan. Bagi Kalah Mati Terus, BYE diagih seimbang mengikut susunan senarai; Kocok Susunan boleh digunakan sebelum menjana.");line8.style.marginTop="6px";
+        infoBox.append(line1, line2, line3, line4, line5, line6, line7,line8);
         infoBtn.onclick = () => { infoBox.hidden = !infoBox.hidden; };
         const body = el("div", "card-body");
         const standings = computeStandings(g);
@@ -1465,7 +1685,12 @@
           const tr = el("tr", r.tieKey ? "tie-pending" : qualified ? "qualify" : "");
           const cells = [r.tieKey ? `${r.rank}=` : r.rank, r.team, r.p, r.w, r.d, r.l, r.gf, r.ga, r.gd > 0 ? `+${r.gd}` : r.gd, r.pts];
           cells.forEach((val, cIdx) => {
-            const td = el("td", cIdx === 1 ? "team-col" : "", val);
+            const td = el("td", cIdx === 1 ? "team-col" : "", cIdx === 1 ? "" : val);
+            if(cIdx===1){
+              const team=el("div","standing-team");team.appendChild(el("span","",val));
+              if(r.hasPointTie){const info=el("button","standing-info-btn","ⓘ");info.type="button";info.setAttribute("aria-label",`Sebab kedudukan ${r.team}`);info.title="Sebab kedudukan";info.onclick=()=>showStandingReason(gIdx,r.team);team.appendChild(info);}
+              td.appendChild(team);
+            }
             if (cIdx === 1 && r.tieKey) td.appendChild(el("span", "tie-label", complete ? "Menunggu cabutan undi" : "Seri sementara"));
             if (cIdx === 1 && r.lotResolved) td.appendChild(el("span", "tie-label", "Diputuskan melalui cabutan undi"));
             if (cIdx === 9) td.style.cssText = "font-weight:900;color:var(--accent);";
@@ -1483,29 +1708,13 @@
           const as = scores ? scores[1] : null;
           const mCard = el("div", "match-card");
           const meta = el("div", "match-meta");
-          meta.append(el("span", "", `Perlawanan #${mIdx + 1}`), el("span", "", hs !== null && as !== null ? "Tamat" : "Belum Main"));
+          meta.append(el("span", "", `Perlawanan #${mIdx + 1}`), el("span", "", hs !== null && as !== null ? "Disahkan" : "Belum Disahkan"));
 
           const row = el("div", "match-row");
           const homeEl = el("div", `match-team ${hs !== null && as !== null && hs > as ? "win" : ""}`, m.home);
           const awayEl = el("div", `match-team right ${hs !== null && as !== null && as > hs ? "win" : ""}`, m.away);
 
-          let midEl;
-          if (userRole === "admin") {
-            midEl = el("div", "score-box");
-            const inH = el("input", "score-input");
-            inH.type = "number"; inH.min = "0"; inH.step = "1"; inH.value = m.homeScore;
-            inH.setAttribute("aria-label", `Skor ${m.home} menentang ${m.away}`);
-            inH.onchange = e => updateGroupScore(gIdx, mIdx, "homeScore", e.target);
-            bindScoreInput(inH, "group", gIdx, mIdx, "homeScore");
-            const inA = el("input", "score-input");
-            inA.type = "number"; inA.min = "0"; inA.step = "1"; inA.value = m.awayScore;
-            inA.setAttribute("aria-label", `Skor ${m.away} menentang ${m.home}`);
-            inA.onchange = e => updateGroupScore(gIdx, mIdx, "awayScore", e.target);
-            bindScoreInput(inA, "group", gIdx, mIdx, "awayScore");
-            midEl.append(inH, el("span", "", "-"), inA);
-          } else {
-            midEl = el("div", "score-badge", `${m.homeScore === "" ? "-" : m.homeScore} : ${m.awayScore === "" ? "-" : m.awayScore}`);
-          }
+          const midEl = renderMatchEditor("group",gIdx,mIdx);
           row.append(homeEl, midEl, awayEl);
           mCard.append(meta, row);
           matchGrid.appendChild(mCard);
@@ -1519,47 +1728,22 @@
       });
     };
     const renderBracketDOM = () => {
-      const wrap = $("bracketContainer");
-      wrap.innerHTML = "";
-      if (!state.bracket.length) {
-        const empty = el("div", "", "Belum ada carta kalah mati dijana.");
-        empty.style.cssText = "color:var(--muted);padding:20px;";
-        wrap.appendChild(empty);
-        return;
-      }
-      state.bracket.forEach((round, rIdx) => {
-        const col = el("div", "bracket-round");
-        col.appendChild(el("div", "round-title", round.name));
-        round.matches.forEach((m, mIdx) => {
-          const hs = m.homeScore === "" ? null : Number(m.homeScore);
-          const as = m.awayScore === "" ? null : Number(m.awayScore);
-          const hWin = (m.away === "BYE" && m.home !== "Menunggu") || (hs !== null && as !== null && hs > as);
-          const aWin = (m.home === "BYE" && m.away !== "Menunggu") || (hs !== null && as !== null && as > hs);
-          const disabled = userRole !== "admin" || m.home === "Menunggu" || m.away === "Menunggu" || m.home === "BYE" || m.away === "BYE";
-
-          const bMatch = el("div", "bracket-match");
-          if (rIdx === 0 && m.homeSeed && m.awaySeed) {
-            bMatch.appendChild(el("div", "bracket-seed-note", `${m.homeSeed} vs ${m.awaySeed}`));
-          }
-          const makeSlot = (teamName, isWin, scoreVal, sideKey) => {
-            const slot = el("div", `b-slot ${isWin ? "winner" : ""}`);
-            slot.appendChild(el("span", "", teamName));
-            if (!disabled) {
-              const inp = el("input", "score-input");
-              inp.type = "number"; inp.min = "0"; inp.step = "1"; inp.value = scoreVal;
-              inp.setAttribute("aria-label", `Skor ${teamName}, ${round.name}`);
-              bindScoreInput(inp, "knockout", rIdx, mIdx, sideKey);
-              inp.onchange = e => saveScoreInput("knockout", rIdx, mIdx, sideKey, e.target);
-              slot.appendChild(inp);
-            } else {
-              slot.appendChild(el("strong", "", scoreVal === "" ? "-" : scoreVal));
-            }
-            return slot;
-          };
-          bMatch.append(makeSlot(m.home, hWin, m.homeScore, "homeScore"), makeSlot(m.away, aWin, m.awayScore, "awayScore"));
-          col.appendChild(bMatch);
-        });
-        wrap.appendChild(col);
+      const wrap=$("bracketContainer");wrap.innerHTML="";
+      const review=getBracketReview(state);$("bracketReviewNotice").hidden=!review.stale;$("bracketReviewNotice").textContent=review.reason;
+      if(!state.bracket.length){const empty=el("div","","Belum ada carta kalah mati dijana.");empty.style.cssText="color:var(--muted);padding:20px;";wrap.appendChild(empty);return;}
+      state.bracket.forEach((round,rIdx)=>{
+        const col=el("div","bracket-round");col.appendChild(el("div","round-title",round.name));
+        round.matches.forEach((m,mIdx)=>{
+          const winner=getKnockoutWinner(m),match=el("div","bracket-match");
+          if(rIdx===0&&m.homeSeed&&m.awaySeed)match.appendChild(el("div","bracket-seed-note",`${m.homeSeed} vs ${m.awaySeed}`));
+          const slot=(name)=>{const node=el("div",`b-slot ${!review.stale&&winner===name?"winner":""}`);node.appendChild(el("span","",name));return node;};
+          match.append(slot(m.home),slot(m.away));
+          const score=el("div","bracket-score-area");score.appendChild(renderMatchEditor("knockout",rIdx,mIdx));
+          if(m.home==="BYE"||m.away==="BYE")score.appendChild(el("p","result-note","BYE — mara tanpa perlawanan."));
+          else if(m.home==="Menunggu"||m.away==="Menunggu")score.appendChild(el("p","result-note","Menunggu keputusan pusingan sebelumnya."));
+          else if(review.stale)score.appendChild(el("p","result-note warning","Kelayakan berubah — semak bracket dahulu."));
+          match.appendChild(score);col.appendChild(match);
+        });wrap.appendChild(col);
       });
     };
 
@@ -1570,7 +1754,7 @@
         $("teamsTextarea").value = state.teamsText;
         $("teamCountLabel").textContent = getTeamList().length;
       }
-      $("championBanner").hidden = !state.champion;
+      $("championBanner").hidden = !state.champion || getBracketReview(state).stale;
       if (state.champion) $("championName").textContent = state.champion;
       $("tabGroupBtn").style.display = state.format === "knockout" ? "none" : "inline-block";
       $("tabBracketBtn").style.display = state.format === "league" ? "none" : "inline-block";
@@ -1586,6 +1770,7 @@
       }
       renderGroupsDOM();
       renderBracketDOM();
+      if ($("standingReasonDialog").open) refreshStandingReason();
       updateSyncControls();
     };
 
