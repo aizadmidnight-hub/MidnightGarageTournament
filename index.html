@@ -53,6 +53,10 @@
     .sponsor-help { margin-top: 14px; color: var(--muted); font-size: 13px; line-height: 1.7; }
     .sponsor-help summary { cursor: pointer; color: var(--text); }
     .sponsor-help code { color: #b9f4db; overflow-wrap: anywhere; }
+    .tie-settings { margin:18px 0;padding:16px;border:1px solid rgba(86,168,255,.3);border-radius:14px;background:rgba(86,168,255,.04); }
+    .tie-settings h3,.tie-public h3 { margin:0 0 10px;font-size:15px; }.tie-settings p,.tie-public p { font-size:13px;line-height:1.7;color:var(--muted);margin:10px 0; }
+    .tie-order { list-style:none;padding:0;margin:10px 0;display:grid;gap:8px; }.tie-order li { display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.025);font-size:13px; }.tie-order .tie-order-label { flex:1; }.tie-order strong { color:var(--accent-2); }.tie-move { padding:8px 11px;min-width:38px; }.tie-fixed { color:var(--muted);font-size:12px; }.tie-actions { display:flex;gap:8px;flex-wrap:wrap;margin-top:12px; }.tie-rule-preview { padding-left:22px;font-size:13px;line-height:1.8; }.tie-public { margin-bottom:18px;padding:16px 18px;border:1px solid var(--line);border-radius:14px;background:var(--panel); }.tie-settings[hidden],#tieCustomWrap[hidden] { display:none !important; }
+    @media(max-width:600px) { .tie-order li { display:grid;grid-template-columns:16px minmax(0,1fr) minmax(0,1fr);gap:8px; }.tie-order strong { grid-column:1;grid-row:1;align-self:start; }.tie-order .tie-order-label { grid-column:2 / 4; }.tie-order .tie-move { grid-row:2;width:100%; }.tie-order .tie-move:first-of-type { grid-column:2; }.tie-order .tie-move:last-of-type { grid-column:3; }.tie-order .tie-fixed-row { grid-template-columns:16px minmax(0,1fr) auto; }.tie-order .tie-fixed-row .tie-order-label { grid-column:2; }.tie-order .tie-fixed { grid-column:3;grid-row:1; } }
     .results-footer .sponsor-logos { margin: 18px auto; }
     @media(max-width:600px) { .sponsor-logos .sponsor-logo { max-height: 140px; }.page-sponsor-footer { padding: 18px 0; } }
     .nav-tabs { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
@@ -228,7 +232,8 @@
       <details>
         <summary>Info Penyegerakan Admin</summary>
         <p>Semua admin dan penonton menerima kemas kini secara langsung apabila bersambung. Admin boleh mengemas kini perlawanan berbeza serentak. Isi kedua-dua skor dan tekan Sahkan Keputusan. Keputusan yang disahkan dikunci; tekan ikon Edit untuk membetulkannya, kemudian Sahkan Semula. Tunggu status Berjaya disimpan sebelum menutup halaman.</p>
-        <p>Jika perlawanan sama telah diubah oleh admin lain, simpanan berdasarkan skor lama akan dihentikan untuk semakan. Draf yang masih ditaip kekal apabila perlawanan lain dikemas kini. Guna Data Terkini membuang draf pada peranti ini sahaja. Tetapan dan senarai pasukan dihantar melalui Jana Jadual; perubahan itu menggantikan jadual sedia ada selepas pengesahan. Semua admin perlu menggunakan versi TOURNAMENT 3.0.3 yang sama.</p>
+        <p>Jika perlawanan sama telah diubah oleh admin lain, simpanan berdasarkan skor lama akan dihentikan untuk semakan. Draf yang masih ditaip kekal apabila perlawanan lain dikemas kini. Guna Data Terkini membuang draf pada peranti ini sahaja. Tetapan dan senarai pasukan dihantar melalui Jana Jadual; perubahan itu menggantikan jadual sedia ada selepas pengesahan. Semua admin perlu menggunakan versi TOURNAMENT 3.1 yang sama.</p>
+        <p>Tie-breaker: pilih Standard Head-to-head dahulu, Standard Perbezaan gol dahulu atau Custom. Simpan Peraturan mengekalkan jadual. Pilihan disegerakkan kepada semua admin dan Live, lalu dikunci apabila keputusan pertama disahkan. Mata keseluruhan sentiasa pertama dan cabutan undi sentiasa terakhir. Custom menyusun tiga blok; Semak susunan penuh menunjukkan semua tujuh kriteria.</p>
       </details>
     </aside>
 
@@ -304,6 +309,15 @@
                 <option value="16">16 Kumpulan (Kumpulan A - P)</option>
               </select>
             </div>
+            <section id="tieSettings" class="tie-settings" aria-labelledby="tieSettingsTitle">
+              <h3 id="tieSettingsTitle">Peraturan Tie-breaker</h3>
+              <div class="field"><label for="tieBreakModeSelect">Pilihan peraturan</label><select id="tieBreakModeSelect" data-tie-rule-control="true"><option value="head_to_head">Standard: Head-to-head dahulu</option><option value="goal_difference">Standard: Perbezaan gol dahulu</option><option value="custom">Custom — Lanjutan</option></select></div>
+              <div id="tieCustomWrap" hidden><p>Susun blok menggunakan butang naik/turun. Head-to-head menilai mata, perbezaan gol dan jaringan sesama pasukan terikat, dengan penilaian semula bagi baki pasukan yang masih seri.</p><ol id="tieCustomOrder" class="tie-order"></ol></div>
+              <details><summary>Semak susunan penuh</summary><ol id="tieRulePreview" class="tie-rule-preview"></ol></details>
+              <p id="tieRuleStatus" role="status"></p>
+              <div class="tie-actions"><button id="saveTieRulesBtn" class="secondary-btn" data-tie-rule-control="true" type="button">Simpan Peraturan</button><button id="cancelTieRulesBtn" class="secondary-btn" data-tie-rule-control="true" type="button">Batal</button></div>
+              <p>Simpan pilihan sebelum keputusan pertama disahkan. Peraturan dikunci selepas itu, termasuk jika skor dipadam atau jadual dijana semula. Reset Semua memulakan kejohanan baharu dan membuka semula pilihan. Simpan Peraturan mengekalkan jadual dan skor.</p>
+            </section>
                         <div class="field" id="assignModeField">
               <label>Cara Agihan Pasukan ke Kumpulan</label>
               <select id="assignModeSelect">
@@ -353,6 +367,7 @@
 
     <!-- BAHAGIAN 2: PERINGKAT KUMPULAN -->
     <section id="groupView" class="view-section">
+      <aside class="tie-public" aria-labelledby="tiePublicTitle"><h3 id="tiePublicTitle">Peraturan Kedudukan</h3><p id="tiePublicRules"></p><p id="tiePublicLock"></p></aside>
       <div id="groupsContainer"></div>
       <div class="admin-only" style="text-align:right;margin-bottom:20px;" id="advanceKnockoutWrap">
         <p id="advanceStatus" role="status" aria-live="polite"></p>
@@ -455,13 +470,28 @@
     const STORAGE_KEY = "midnightGarageTourneyV1";
     const DEFAULT_TOURNAMENT_TITLE = "MIDNIGHT GARAGE TOURNAMENT";
     const QUALIFY_COUNTS = [1, 2, 3, 4];
-    const SYNC_PROTOCOL = 4;
+    const SYNC_PROTOCOL = 5;
+    const TIE_BLOCKS = { h2h: "Head-to-head (mata, perbezaan gol, jaringan)", gd: "Perbezaan gol keseluruhan", gf: "Jaringan gol keseluruhan" };
+    const TIE_PRESETS = { head_to_head: ["h2h", "gd", "gf"], goal_difference: ["gd", "gf", "h2h"] };
+    const TIE_MODES = { head_to_head: "Standard: Head-to-head dahulu", goal_difference: "Standard: Perbezaan gol dahulu", custom: "Custom — Lanjutan" };
+    const normalizeTieRules = (mode = "head_to_head", order) => {
+      if (!Object.hasOwn(TIE_MODES, mode)) throw new Error("Pilihan tie-breaker tidak sah.");
+      const value = TIE_PRESETS[mode] || order;
+      if (!Array.isArray(value) || value.length !== 3 || new Set(value).size !== 3 || value.some(key => !Object.hasOwn(TIE_BLOCKS, key))) throw new Error("Custom mesti mengandungi setiap blok tie-breaker sekali sahaja.");
+      return { tieBreakMode: mode, tieBreakOrder: [...value] };
+    };
+    const getTieRules = tournament => normalizeTieRules(tournament?.tieBreakMode, tournament?.tieBreakOrder);
+    const hasOfficialResults = tournament => [...(tournament.groups || []), ...(tournament.bracket || [])].some(round => (round.matches || []).some(match => match.confirmed !== false && ![match.home, match.away].some(team => team === "BYE" || team === "Menunggu") && parseScore(match.homeScore) !== null && parseScore(match.awayScore) !== null));
+    const tieRulesLocked = tournament => tournament.tieBreakLocked === true || hasOfficialResults(tournament);
+    const tieRuleCriteria = rules => ["Mata keseluruhan tertinggi", ...getTieRules(rules).tieBreakOrder.flatMap(key => key === "h2h" ? ["Mata head-to-head tertinggi", "Perbezaan gol head-to-head terbaik", "Jaringan gol head-to-head terbanyak"] : [TIE_BLOCKS[key]]), "Cabutan undi sebenar, direkodkan oleh admin"];
+    const tieRuleSummary = rules => tieRuleCriteria(rules).map((label, i) => `${i + 1}. ${label}`).join(" → ");
     let userRole = null;
     let state = {
       title: DEFAULT_TOURNAMENT_TITLE,
       format: "group_knockout",
       eliminationMode: "single",
       thirdPlace: false,
+      tieBreakMode: "head_to_head", tieBreakOrder: ["h2h", "gd", "gf"], tieBreakLocked: false,
       assignMode: "auto",
       groupCount: 2,
       qualifyCount: 2,
@@ -598,6 +628,7 @@
         format: ["group_knockout", "knockout", "league"].includes(data.format) ? data.format : "group_knockout",
         eliminationMode: data.eliminationMode === "double" ? "double" : "single",
         thirdPlace: data.eliminationMode !== "double" && data.thirdPlace === true,
+        ...getTieRules(data), tieBreakLocked: data.tieBreakLocked === true || hasOfficialResults({ groups, bracket }),
         assignMode: data.assignMode === "manual" ? "manual" : "auto",
         groupCount: Number(data.groupCount) || 2, qualifyCount: QUALIFY_COUNTS.includes(Number(data.qualifyCount)) ? Number(data.qualifyCount) : 2,
         teamsText: typeof data.teamsText === "string" ? data.teamsText : "", groups, bracket,
@@ -609,7 +640,7 @@
       revision: Number(raw?._sync?.revision) || 0,
       generation: Number(raw?._sync?.generation) || 0
     });
-    const topology = data => canonical({ format: data.format, eliminationMode: data.eliminationMode, thirdPlace: data.thirdPlace,
+    const topology = data => canonical({ format: data.format, eliminationMode: data.eliminationMode, thirdPlace: data.thirdPlace, tieRules: getTieRules(data),
       groups: data.groups.map(g => ({ teams: g.teams, matches: g.matches.map(m => [m.id, m.home, m.away]) })),
       bracket: data.bracket.map((r, i) => ({ stage: r.stage, matches: r.matches.map(m => [i ? m.id : [m.id, m.home, m.away], m.homeFrom, m.awayFrom, m.resetAfter]) }))
     });
@@ -621,11 +652,22 @@
       const next = copy(current);
       if (change.kind === "replace") {
         if (!same(current, change.expected)) return { conflict: "Data kejohanan telah diubah oleh admin lain. Tetapan anda belum disimpan. Semak data terkini dahulu." };
-        return { data: copy(change.next), generation: meta.generation + 1 };
+        const replacement = readTournament(change.next);
+        const reset = change.reset === true && !replacement.groups.length && !replacement.bracket.length && !replacement.teamsText.trim() && replacement.title === DEFAULT_TOURNAMENT_TITLE;
+        if (change.reset === true && !reset) return { conflict: "Reset tidak sah. Data kejohanan dikekalkan." };
+        if (tieRulesLocked(current) && !reset && !same(getTieRules(current), getTieRules(replacement))) return { conflict: "Peraturan tie-breaker dikunci selepas keputusan pertama disahkan. Reset Semua diperlukan untuk kejohanan baharu." };
+        if (reset) Object.assign(replacement, getTieRules({}), { tieBreakLocked: false });
+        else replacement.tieBreakLocked = tieRulesLocked(current) || tieRulesLocked(replacement);
+        return { data: replacement, generation: meta.generation + 1 };
       }
-      if (topology(current) !== change.topology) return { conflict: "Susunan pasukan atau perlawanan telah berubah. Semak data terkini dahulu." };
+      if (topology(current) !== change.topology) return { conflict: "Susunan pasukan, perlawanan atau peraturan tie-breaker telah berubah. Semak data terkini dahulu." };
       let impact = null;
-      if (change.kind === "match-result") {
+      if (change.kind === "tie-rules") {
+        if (tieRulesLocked(current)) return { conflict: "Peraturan tie-breaker telah dikunci kerana keputusan pertama sudah disahkan." };
+        if (!same(getTieRules(current), change.expectedRules)) return { conflict: "Peraturan telah diubah oleh admin lain. Semak peraturan terkini." };
+        Object.assign(next, normalizeTieRules(change.mode, change.order));
+        next.groups.forEach(group => { delete group.tieBreakLots; });
+      } else if (change.kind === "match-result") {
         const matches = change.scope === "group" ? next.groups[change.outer]?.matches : next.bracket[change.outer]?.matches;
         const match = matches?.[change.match];
         if (!match || !same(match, change.expected)) return { conflict: "Keputusan telah diubah oleh admin lain. Semak keputusan terkini dahulu." };
@@ -641,6 +683,7 @@
           match.awayPenalty = needsPenalty ? String(parseScore(change.awayPenalty)) : "";
         }
         match.confirmed = !change.clear;
+        if (!change.clear) next.tieBreakLocked = true;
         if (change.scope === "group") {
           if (same(match, change.expected)) return { data: next, generation: meta.generation };
           delete next.groups[change.outer].tieBreakLots;
@@ -664,6 +707,7 @@
     };
 
     let serverState = null, serverMeta = { protocol: 0, revision: 0, generation: 0 };
+    let tieRuleDraft = null, tieRuleBase = null;
     let connected = false, hydrated = false, saving = false, realtimeAttached = false, hydrating = false;
     let syncError = "", syncIssue = "", lastSaved = "", connectionRef = null;
     let setupDirty = false, setupBase = null, pendingImportBase = null, advanceOptionsDirty = false;
@@ -674,7 +718,7 @@
     const updateSyncControls = () => {
       const blocked = userRole !== "admin" || !hydrated || !hasConnection() || saving || !!syncError;
       document.querySelectorAll("#setupView button, #setupView input, #setupView select, #setupView textarea, [data-admin-write], .score-input, .lot-fields select, #applyTournamentDrawImportBtn, #importTournamentName, #importQualifyCount, #btnAdvanceKnockout").forEach(node => {
-        node.disabled = blocked || (node.dataset.matchScope === "knockout" && getBracketReview(state).stale) || (node.id === "btnAdvanceKnockout" && !getQualificationStatus().ready);
+        node.disabled = blocked || (node.dataset.tieRuleControl === "true" && (tieRulesLocked(state) || node.dataset.edge === "true" || ((node.id === "saveTieRulesBtn" || node.id === "cancelTieRulesBtn") && !tieRuleDraft))) || (node.dataset.matchScope === "knockout" && getBracketReview(state).stale) || (node.id === "btnAdvanceKnockout" && !getQualificationStatus().ready);
       });
     };
     const updateSyncStatus = () => {
@@ -688,10 +732,11 @@
       else if (hydrated) {
         status = syncIssue ? "conflict" : "saved";
         label = syncIssue ? "PERLU SEMAKAN" : userRole === "admin" ? "TERKINI · ADMIN" : "TERKINI · LIVE";
-        message = syncIssue || (lastSaved ? `Berjaya disimpan pada ${lastSaved}. Semua admin dan penonton menerima kemas kini secara langsung.` : "Data terkini diterima. Kemas kini daripada admin lain akan dipaparkan secara automatik. TOURNAMENT 3.0.3");
-        if (!syncIssue && userRole === "admin" && (setupDirty || scoreDrafts.size)) {
+        message = syncIssue || (lastSaved ? `Berjaya disimpan pada ${lastSaved}. Semua admin dan penonton menerima kemas kini secara langsung.` : "Data terkini diterima. Kemas kini daripada admin lain akan dipaparkan secara automatik. TOURNAMENT 3.1");
+        if (!syncIssue && userRole === "admin" && (setupDirty || scoreDrafts.size || tieRuleDraft)) {
           status = "waiting"; label = "DRAF BELUM DISIMPAN";
           message = scoreDrafts.size ? "Ada keputusan yang sedang disunting pada peranti ini. Isi kedua-dua skor dan tekan Sahkan Keputusan atau Sahkan Semula; tunggu pengesahan server." : "Tetapan atau senarai pasukan pada peranti ini belum disimpan. Gunakan Jana Jadual untuk menghantar perubahan selepas menyemak kesannya pada jadual dan skor.";
+          if (tieRuleDraft) message = "Draf peraturan tie-breaker belum disimpan. Tekan Simpan Peraturan atau Jana Jadual sebelum mengesahkan keputusan.";
         }
       }
       $("liveStatusPill").dataset.status = status;
@@ -699,7 +744,7 @@
       $("syncNotice").textContent = message;
       $("syncPanel").dataset.issue = String(!!syncIssue || !!syncError);
       $("retrySyncBtn").hidden = saving || !(syncError || (!hasConnection() && userRole));
-      $("discardDraftsBtn").hidden = userRole !== "admin" || saving || !(syncIssue || setupDirty || scoreDrafts.size);
+      $("discardDraftsBtn").hidden = userRole !== "admin" || saving || !(syncIssue || setupDirty || scoreDrafts.size || tieRuleDraft);
       updateSyncControls();
     };
     const canEditTournament = () => {
@@ -708,6 +753,7 @@
       return false;
     };
     const hydrateSetup = () => {
+      renderTieRuleControls();
       if (setupDirty) return;
       $("formatSelect").value = state.format; $("assignModeSelect").value = state.assignMode;
       $("eliminationModeSelect").value = state.eliminationMode || "single"; $("thirdPlaceSelect").value = state.thirdPlace ? "yes" : "no";
@@ -736,11 +782,19 @@
     const acceptServerData = raw => {
       const meta = readSyncMeta(raw);
       if (meta.protocol > SYNC_PROTOCOL || (serverMeta.protocol === SYNC_PROTOCOL && meta.protocol < SYNC_PROTOCOL)) {
-        syncError = "Versi data telah berubah. Pastikan semua admin menggunakan versi TOURNAMENT 3.0.3 yang sama, kemudian muat semula halaman.";
+        syncError = "Versi data telah berubah. Pastikan semua admin menggunakan versi TOURNAMENT 3.1 yang sama, kemudian muat semula halaman.";
         hydrated = false; updateSyncStatus(); return false;
       }
       if (meta.revision < serverMeta.revision) return true;
       const next = readTournament(raw), changed = serverState && !same(serverState, next);
+      if (setupDirty && setupBase && serverState && meta.generation === setupBase.generation) {
+        const onlyRules = { ...serverState, ...getTieRules(next), tieBreakLocked: next.tieBreakLocked };
+        if (same(onlyRules, next)) setupBase = { ...setupBase, expected: copy(next), topology: topology(next) };
+      }
+      if (tieRuleDraft && (tieRulesLocked(next) || (serverState && !same(getTieRules(serverState), getTieRules(next))))) {
+        tieRuleDraft = null; tieRuleBase = null;
+        if (!saving) showToast(tieRulesLocked(next) ? "Peraturan dikunci selepas keputusan pertama disahkan." : "Peraturan terkini diterima daripada admin lain.");
+      }
       for (const [key,draft] of scoreDrafts) {
         const match=getResultMatch(next,draft.scope,draft.outer,draft.match);
         if(!match || match.home!==draft.expected.home || match.away!==draft.expected.away){scoreDrafts.delete(key);syncIssue=`Pasukan atau jadual telah berubah. Draf ${draft.expected.home} lwn ${draft.expected.away} tidak dihantar. Semak perlawanan terkini.`;}
@@ -811,7 +865,8 @@
         state = copy(serverState);
         if (result.committed) {
           if (change.kind === "match-result") scoreDrafts.delete(matchDraftKey(change.scope, change.outer, change.match));
-          if (change.kind === "replace") { setupDirty = false; setupBase = null; scoreDrafts.clear(); }
+          if (change.kind === "replace") { setupDirty = false; setupBase = null; scoreDrafts.clear(); tieRuleDraft = null; tieRuleBase = null; }
+          if (change.kind === "tie-rules") { tieRuleDraft = null; tieRuleBase = null; }
           lastSaved = new Date().toLocaleTimeString("ms-MY"); syncIssue = "";
         } else {
           syncIssue = (conflict || "Data telah berubah. Semak data terkini dahulu.") + (change.attempt ? ` Cubaan anda (${change.attempt}) belum disimpan.` : "");
@@ -829,13 +884,53 @@
     const syncLive = (options = {}) => {
       if (!canEditTournament()) return false;
       const base = options.base || currentBase();
-      return submitTournamentChange({ kind: "replace", ...base, next: copy(state) });
+      return submitTournamentChange({ kind: "replace", ...base, next: copy(state), reset: options.reset === true });
     };
     const markSetupDirty = () => {
       if (userRole !== "admin" || !hydrated || saving) return;
       if (!setupDirty) setupBase = currentBase();
       setupDirty = true; updateSyncStatus();
     };
+    const renderTieRuleControls = () => {
+      const rules = tieRuleDraft || getTieRules(state), locked = tieRulesLocked(state);
+      $("tieBreakModeSelect").value = rules.tieBreakMode;
+      $("tieCustomWrap").hidden = rules.tieBreakMode !== "custom";
+      $("tieCustomOrder").replaceChildren();
+      const fixed = (rank, text) => { const row = el("li", "tie-fixed-row"); row.append(el("strong", "", rank), el("span", "tie-order-label", text), el("span", "tie-fixed", "Tetap")); return row; };
+      $("tieCustomOrder").appendChild(fixed(1, "Mata keseluruhan"));
+      rules.tieBreakOrder.forEach((key, index) => {
+        const row = el("li"); row.append(el("strong", "", index + 2), el("span", "tie-order-label", TIE_BLOCKS[key]));
+        for (const [delta, label] of [[-1, "Naik"], [1, "Turun"]]) {
+          const move = el("button", "secondary-btn tie-move", label); move.type = "button"; move.dataset.tieRuleControl = "true"; move.dataset.edge = String(index + delta < 0 || index + delta >= rules.tieBreakOrder.length);
+          move.setAttribute("aria-label", `${label === "Naik" ? "Naikkan" : "Turunkan"} ${TIE_BLOCKS[key]}`);
+          move.onclick = () => {
+            if (!canEditTournament() || tieRulesLocked(state) || move.dataset.edge === "true") return;
+            if (!tieRuleBase) tieRuleBase = currentBase();
+            const order = [...rules.tieBreakOrder]; [order[index], order[index + delta]] = [order[index + delta], order[index]];
+            tieRuleDraft = normalizeTieRules("custom", order); renderTieRuleControls(); updateSyncStatus();
+          }; row.appendChild(move);
+        }
+        $("tieCustomOrder").appendChild(row);
+      });
+      $("tieCustomOrder").appendChild(fixed(5, "Cabutan undi sebenar, direkodkan oleh admin"));
+      $("tieRulePreview").replaceChildren(...tieRuleCriteria(rules).map(text => el("li", "", text)));
+      $("tieRuleStatus").textContent = locked ? "DIKUNCI — keputusan pertama telah disahkan. Pilihan digunakan untuk seluruh kejohanan." : tieRuleDraft ? "Draf belum disimpan. Tekan Simpan Peraturan atau Jana Jadual untuk menggunakannya." : "Peraturan semasa sudah digunakan. Pilihan masih boleh diubah sebelum keputusan pertama disahkan.";
+      $("tiePublicTitle").textContent = `Peraturan Kedudukan · ${TIE_MODES[getTieRules(state).tieBreakMode]}`;
+      $("tiePublicRules").textContent = tieRuleSummary(state);
+      $("tiePublicLock").textContent = locked ? "Peraturan dikunci selepas keputusan pertama disahkan." : "Peraturan boleh dikemas kini oleh admin sebelum keputusan pertama disahkan.";
+    };
+    $("tieBreakModeSelect").addEventListener("change", () => {
+      if (!canEditTournament() || tieRulesLocked(state)) { renderTieRuleControls(); return; }
+      if (!tieRuleBase) tieRuleBase = currentBase();
+      tieRuleDraft = normalizeTieRules($("tieBreakModeSelect").value, (tieRuleDraft || getTieRules(state)).tieBreakOrder);
+      renderTieRuleControls(); updateSyncStatus();
+    });
+    $("saveTieRulesBtn").addEventListener("click", () => {
+      if (!canEditTournament() || !tieRuleDraft) return;
+      if (tieRulesLocked(state)) return showToast("Peraturan telah dikunci selepas keputusan pertama disahkan.");
+      submitTournamentChange({ ...tieRuleBase, kind: "tie-rules", expectedRules: getTieRules(tieRuleBase.expected), mode: tieRuleDraft.tieBreakMode, order: [...tieRuleDraft.tieBreakOrder] });
+    });
+    $("cancelTieRulesBtn").addEventListener("click", () => { tieRuleDraft = null; tieRuleBase = null; renderTieRuleControls(); updateSyncStatus(); });
     const matchDraftKey = (scope, outer, index) => `${scope}:${outer}:${index}`;
     const getResultMatch = (data, scope, outer, index) => scope === "group" ? data.groups[outer]?.matches[index] : data.bracket[outer]?.matches[index];
     const makeMatchDraft = (scope, outer, index) => {
@@ -851,6 +946,7 @@
     };
     const confirmMatchResult = (scope, outer, index, inputs, clear = false) => {
       if (!canEditTournament()) return false;
+      if (tieRuleDraft) { showToast("Simpan atau batalkan draf peraturan tie-breaker dahulu."); return false; }
       const key = matchDraftKey(scope, outer, index), draft = scoreDrafts.get(key) || makeMatchDraft(scope, outer, index);
       if (!clear && [inputs.homeScore, inputs.awayScore].some(node => node.validity?.badInput || parseScore(node.value.trim()) === null)) {
         showToast("Isi kedua-dua skor dengan nombor bulat 0 atau lebih, kemudian tekan Sahkan Keputusan."); return false;
@@ -943,14 +1039,14 @@
     });
     $("discardDraftsBtn").addEventListener("click", () => {
       if (saving) return;
-      setupDirty = false; setupBase = null; scoreDrafts.clear(); syncIssue = "";
+      setupDirty = false; setupBase = null; scoreDrafts.clear(); tieRuleDraft = null; tieRuleBase = null; syncIssue = "";
       if (serverState) { state = copy(serverState); renderSyncedTournament(); }
     });
     document.addEventListener("input", event => { if (setupIds.includes(event.target.id) || event.target.closest("#manualGroupsBox")) markSetupDirty(); });
     document.addEventListener("change", event => { if (setupIds.includes(event.target.id)) markSetupDirty(); });
     window.addEventListener("offline", () => { hydrated = false; updateSyncStatus(); });
     window.addEventListener("online", () => { if (userRole) startRealtime(); });
-    window.addEventListener("beforeunload", event => { if (saving || setupDirty || scoreDrafts.size) { event.preventDefault(); event.returnValue = ""; } });
+    window.addEventListener("beforeunload", event => { if (saving || setupDirty || scoreDrafts.size || tieRuleDraft) { event.preventDefault(); event.returnValue = ""; } });
     // MULTI-ADMIN SYNC END.
 
     const switchTab = tabId => {
@@ -1000,6 +1096,7 @@
 
     const updateFormVisibility = () => {
       const fmt = $("formatSelect").value;
+      $("tieSettings").hidden = fmt === "knockout";
       const isManual = $("assignModeSelect").value === "manual";
       $("eliminationOptions").hidden = fmt === "league";
       $("thirdPlaceField").hidden = $("eliminationModeSelect").value === "double";
@@ -1209,7 +1306,7 @@
       if (tournament.format === "league") {
         const group = tournament.groups?.[0];
         if (!group || !isGroupComplete(group)) return pending("Lengkapkan dan sahkan semua perlawanan liga dahulu.");
-        const rows = computeStandings(group);
+        const rows = computeStandings(group, tournament);
         if (getPendingTies(rows).length) return pending("Selesaikan cabutan undi untuk memuktamadkan kedudukan liga.");
         return { complete: true, reason: "", placements: rows.slice(0, 4).map(row => ({ rank: row.rank, teams: [row.team] })) };
       }
@@ -1282,32 +1379,33 @@
     };
 
     const getTieKey = rows => JSON.stringify(rows.map(row => row.team).sort());
-    const getGroupResultsSignature = group => JSON.stringify({
+    const legacyGroupResultsSignature = group => JSON.stringify({
       teams: [...group.teams].sort(),
       matches: group.matches.map(match => [match.home, match.away, getMatchScores(match)])
     });
+    const getGroupResultsSignature = (group, tournament = state) => JSON.stringify({ results: legacyGroupResultsSignature(group), order: getTieRules(tournament).tieBreakOrder });
 
-    const getValidLot = (group, rows) => {
+    const getValidLot = (group, rows, tournament = state) => {
       if (!isGroupComplete(group)) return null;
-      const key = getTieKey(rows), signature = getGroupResultsSignature(group);
+      const key = getTieKey(rows), signature = getGroupResultsSignature(group, tournament);
+      const legacyAllowed = same(getTieRules(tournament).tieBreakOrder, TIE_PRESETS.head_to_head);
       const teams = new Set(rows.map(row => row.team));
       return (Array.isArray(group.tieBreakLots) ? group.tieBreakLots : []).find(lot =>
-        lot && lot.key === key && lot.signature === signature && Array.isArray(lot.order) &&
+        lot && lot.key === key && (lot.signature === signature || (legacyAllowed && lot.signature === legacyGroupResultsSignature(group))) && Array.isArray(lot.order) &&
         lot.order.length === rows.length && new Set(lot.order).size === rows.length &&
         lot.order.every(team => teams.has(team))
       ) || null;
     };
 
-    const computeStandings = group => {
-      const overall = [...calculateStats(group.teams, group.matches).values()];
+    const computeStandings = (group, tournament = state) => {
+      const overall = [...calculateStats(group.teams, group.matches).values()], order = getTieRules(tournament).tieBreakOrder;
       overall.forEach(row => { row.tieReasons = []; row.tieStages = []; row.hasPointTie = false; });
       const metricNames = { pts: "mata head-to-head", gd: "perbezaan gol head-to-head", gf: "jaringan gol head-to-head" };
       const describeBlocks = (blocks, stats, fields, names) => {
         blocks.forEach((block, index) => {
           for (const [neighbour, above] of [[blocks[index - 1], true], [blocks[index + 1], false]]) {
             if (!neighbour) continue;
-            const own = stats.get(block[0].team), other = stats.get(neighbour[0].team);
-            const field = fields.find(key => own[key] !== other[key]);
+            const own = stats.get(block[0].team), other = stats.get(neighbour[0].team), field = fields.find(key => own[key] !== other[key]);
             if (!field) continue;
             const peers = neighbour.map(row => row.team).join(", ");
             block.forEach(row => row.tieReasons.push(`${above ? "Di belakang" : "Mengatasi"} ${peers} melalui ${names[field]}: ${own[field]} berbanding ${other[field]}.`));
@@ -1316,52 +1414,50 @@
       };
       const finishTie = rows => {
         if (rows.length < 2) return rows;
-        const lot = getValidLot(group, rows);
+        const lot = getValidLot(group, rows, tournament);
         if (lot) {
           const byTeam = new Map(rows.map(row => [row.team, row]));
           return lot.order.map((team, index) => ({ ...byTeam.get(team), lotResolved: true,
             tieReasons: [...byTeam.get(team).tieReasons, `Statistik masih sama. Keputusan cabutan undi penganjur: ${lot.order.join(" → ")}. Pasukan ini nombor ${index + 1} dalam blok seri tersebut.`] }));
         }
-        // Preserve display order, but share the rank until a real draw is recorded.
         const tieKey = getTieKey(rows);
         return rows.map(row => ({ ...row, tieKey,
           tieReasons: [...row.tieReasons, isGroupComplete(group) ? "Semua kriteria statistik masih sama — menunggu cabutan undi. Pasukan ini berkongsi kedudukan." : "Semua kriteria setakat ini masih sama. Kedudukan sementara sehingga semua keputusan disahkan."] }));
       };
-      const rankHeadToHead = (rows, repeated = false) => {
+      const rankByCriterion = (rows, index) => {
         if (rows.length < 2) return rows;
-        const mini = calculateStats(rows.map(row => row.team), group.matches);
-        const peers = rows.map(row => row.team);
-        const stage = { label: repeated ? "Penilaian semula head-to-head" : "Carta kecil head-to-head", peers,
-          table: peers.map(team => ({ ...mini.get(team) })) };
+        if (index >= order.length) return finishTie(rows);
+        const key = order[index];
+        if (key === "h2h") return rankHeadToHead(rows, index);
+        const blocks = splitTiedRows(rows, (a, b) => b[key] - a[key]);
+        describeBlocks(blocks, new Map(rows.map(row => [row.team, row])), [key], { gd: "perbezaan gol keseluruhan", gf: "jaringan gol keseluruhan" });
+        blocks.filter(block => block.length > 1).forEach(block => block.forEach(row => row.tieReasons.push(`${TIE_BLOCKS[key]} masih sama (${row[key]}). Penilaian diteruskan mengikut susunan peraturan kejohanan.`)));
+        return blocks.flatMap(block => rankByCriterion(block, index + 1));
+      };
+      const rankHeadToHead = (rows, index, repeated = false) => {
+        if (rows.length < 2) return rows;
+        const mini = calculateStats(rows.map(row => row.team), group.matches), peers = rows.map(row => row.team);
+        const stage = { label: repeated ? "Penilaian semula head-to-head" : "Carta kecil head-to-head", peers, table: peers.map(team => ({ ...mini.get(team) })) };
         rows.forEach(row => {
           row.tieStages.push(stage);
           if (repeated) row.tieReasons.push(`Head-to-head dinilai semula untuk ${peers.join(", ")} selepas pasukan lain dipisahkan.`);
         });
-        const blocks = splitTiedRows(rows, (a, b) => {
-          const x = mini.get(a.team), y = mini.get(b.team);
-          return y.pts - x.pts || y.gd - x.gd || y.gf - x.gf;
-        });
+        const blocks = splitTiedRows(rows, (a, b) => { const x = mini.get(a.team), y = mini.get(b.team); return y.pts - x.pts || y.gd - x.gd || y.gf - x.gf; });
         if (blocks.length > 1) {
           describeBlocks(blocks, mini, ["pts", "gd", "gf"], metricNames);
-          // Reapply all three H2H criteria only to the remaining tied subset.
-          return blocks.flatMap(block => rankHeadToHead(block, true));
+          return blocks.flatMap(block => rankHeadToHead(block, index, true));
         }
-        rows.forEach(row => row.tieReasons.push(`Mata, perbezaan gol dan jaringan gol head-to-head masih sama dalam kalangan ${peers.join(", ")}. Penilaian diteruskan ke statistik keseluruhan.`));
-        // If H2H cannot separate them, use overall GD, then overall goals.
-        // Do not restart H2H after separation by these overall criteria.
-        const totalBlocks = splitTiedRows(rows, (a, b) => b.gd - a.gd || b.gf - a.gf);
-        describeBlocks(totalBlocks, new Map(rows.map(row => [row.team, row])), ["gd", "gf"], { gd: "perbezaan gol keseluruhan", gf: "jaringan gol keseluruhan" });
-        return totalBlocks.flatMap(finishTie);
+        rows.forEach(row => row.tieReasons.push(`Mata, perbezaan gol dan jaringan gol head-to-head masih sama dalam kalangan ${peers.join(", ")}. Penilaian diteruskan ke kriteria seterusnya dalam peraturan kejohanan.`));
+        return rankByCriterion(rows, index + 1);
       };
       const ranked = splitTiedRows(overall, (a, b) => b.pts - a.pts).flatMap(rows => {
         if (rows.length > 1) rows.forEach(row => { row.hasPointTie = true; row.tieReasons.push(`${rows.map(item => item.team).join(", ")} sama-sama mempunyai ${row.pts} mata keseluruhan.`); });
-        return rankHeadToHead(rows);
+        return rankByCriterion(rows, 0);
       });
       let previous = null;
       return ranked.map((row, index) => {
         const rank = row.tieKey && previous && row.tieKey === previous.tieKey ? previous.rank : index + 1;
-        previous = { ...row, rank };
-        return previous;
+        previous = { ...row, rank }; return previous;
       });
     };
 
@@ -1496,9 +1592,9 @@
       if (!groups.length) return { ready: false, reason: "Jana kumpulan dan masukkan pasukan dahulu." };
       const incomplete = groups.find(group => !isGroupComplete(group));
       if (incomplete) return { ready: false, reason: `Lengkapkan semua perlawanan kumpulan dahulu (${incomplete.name}).` };
-      const pending = groups.find(group => getPendingTies(computeStandings(group)).length);
+      const pending = groups.find(group => getPendingTies(computeStandings(group, tournament)).length);
       if (pending) return { ready: false, reason: `Selesaikan cabutan undi di ${pending.name} dahulu.` };
-      const qualifiedGroups = groups.map(group => computeStandings(group).slice(0, tournament.qualifyCount).map(row => row.team));
+      const qualifiedGroups = groups.map(group => computeStandings(group, tournament).slice(0, tournament.qualifyCount).map(row => row.team));
       const seeding = seedQualifiedGroups(qualifiedGroups, tournament.qualifyCount);
       if (seeding.qualified.length < 2) return { ready: false, reason: "Tidak cukup pasukan layak." };
       const labels = groups.flatMap((group, index) => qualifiedGroups[index].map((team, rank) => ({
@@ -1570,6 +1666,7 @@
       $("standingReasonTitle").textContent = `${row.rank}${row.tieKey ? "=" : ""}. ${row.team}`;
       $("standingReasonContext").textContent = `${group.name} · ${row.pts} mata · JG ${row.gf}, GB ${row.ga}, PG ${row.gd > 0 ? "+" : ""}${row.gd} keseluruhan. ${!isGroupComplete(group) ? "Kedudukan sementara — belum semua keputusan disahkan." : row.tieKey ? "Kedudukan masih terikat — menunggu cabutan undi." : "Kedudukan berdasarkan keputusan yang telah disahkan."}`;
       const body = $("standingReasonBody"); body.replaceChildren();
+      body.appendChild(el("p", "", `${TIE_MODES[getTieRules(state).tieBreakMode]} · ${tieRuleSummary(state)}`));
       const reasons = el("ol"); row.tieReasons.forEach(reason => reasons.appendChild(el("li", "", reason))); body.appendChild(reasons);
       row.tieStages.forEach(stage => {
         body.appendChild(el("h3", "", stage.label));
@@ -1626,9 +1723,9 @@
         card.appendChild(list); preview.appendChild(card);
       });
       const replacing = state.groups.length > 0 || state.bracket.length > 0;
-      $("importTournamentDrawReplaceNote").textContent = replacing ?
+      $("importTournamentDrawReplaceNote").textContent = (replacing ?
         "Import ini akan menggantikan semua kumpulan, jadual, skor, rekod cabutan undi dan bracket kejohanan sedia ada. Semua skor baharu bermula kosong. Tekan Batal untuk kekalkan data lama." :
-        "Nama dan pembahagian kumpulan dikekalkan mengikut hasil draw. Jadual bermula dengan skor kosong. Peraturan tie-breaker sedia ada terus digunakan.";
+        "Nama dan pembahagian kumpulan dikekalkan mengikut hasil draw. Jadual bermula dengan skor kosong.") + ` Peraturan digunakan: ${TIE_MODES[getTieRules(tieRuleDraft || state).tieBreakMode]}. ${tieRuleSummary(tieRuleDraft || state)}.`;
       $("importTournamentDrawReplaceNote").className = replacing ? "transfer-error" : "";
       $("applyTournamentDrawImportBtn").textContent = replacing ? "Ganti Data & Jana Jadual" : "Import & Jana Jadual";
       $("importTournamentDrawError").hidden = true;
@@ -1674,6 +1771,7 @@
         }
         const groups = data.groups.map(group => ({ name: group.name, teams: [...group.teams], matches: buildRoundRobinMatches(group.teams) }));
         state = { ...state, title: data.tournamentName, format: "group_knockout", assignMode: "manual",
+          ...(tieRuleDraft || getTieRules(state)),
           eliminationMode: $("importEliminationMode").value === "double" ? "double" : "single", thirdPlace: $("importEliminationMode").value !== "double" && $("importThirdPlace").value === "yes",
           groupCount: groups.length, qualifyCount, teamsText: groups.flatMap(group => group.teams).join("\n"),
           groups, bracket: [], champion: "" };
@@ -1740,6 +1838,7 @@
       if ((state.groups.length || state.bracket.length) && !confirm("Jana jadual baharu? Semua skor sedia ada akan diganti.")) return;
       groups.forEach(group => { group.matches = buildRoundRobinMatches(group.teams); });
       const next = { ...state, title: $("tourneyNameInput").value.trim() || DEFAULT_TOURNAMENT_TITLE,
+        ...(tieRuleDraft || getTieRules(state)),
         format: fmt, eliminationMode: $("eliminationModeSelect").value === "double" ? "double" : "single", thirdPlace: $("eliminationModeSelect").value !== "double" && $("thirdPlaceSelect").value === "yes", assignMode: isManual ? "manual" : "auto", groupCount, qualifyCount: Number($("qualifyCountSelect").value),
         teamsText: isManual ? groups.flatMap(group => group.teams).join("\n") : teams.join("\n"),
         groups, bracket: [], champion: "" };
@@ -1774,6 +1873,7 @@
       if (!confirm("Reset semua pasukan, kumpulan, jadual, skor dan bracket? Nama kejohanan akan kembali kepada MIDNIGHT GARAGE TOURNAMENT.")) return;
       advanceOptionsDirty = false;
       state.title = DEFAULT_TOURNAMENT_TITLE;
+      Object.assign(state, getTieRules({}), { tieBreakLocked: false }); tieRuleDraft = null; tieRuleBase = null;
       state.eliminationMode = "single"; state.thirdPlace = false;
       $("eliminationModeSelect").value = "single"; $("thirdPlaceSelect").value = "no";
       state.teamsText = "";
@@ -1792,7 +1892,7 @@
       $("importTournamentDrawError").textContent = "";
       $("importTournamentDrawError").hidden = true;
       updateFormVisibility();
-      syncLive();
+      syncLive({ reset: true });
       renderAll();
       switchTab("setupView");
     });
@@ -1900,9 +2000,9 @@
         infoBox.hidden = true;
         infoBox.style.cssText = "padding:14px 18px;background:rgba(86,168,255,.08);border-bottom:1px solid var(--line);font-size:12px;color:var(--text);line-height:1.7;";
         const line1 = el("div", "", "Singkatan: P = Perlawanan | M = Menang (3 Mata) | S = Seri (1 Mata) | K = Kalah (0 Mata) | JG = Jaringan Gol | GB = Gol Bolos | PG = Perbezaan Gol (JG - GB) | MATA = Jumlah Mata");
-        const line2 = el("div", "", "Susunan Kedudukan: 1. Mata keseluruhan tertinggi → 2. Mata head-to-head tertinggi → 3. Perbezaan gol head-to-head terbaik → 4. Jaringan gol head-to-head terbanyak → 5. Perbezaan gol keseluruhan terbaik → 6. Jaringan gol keseluruhan terbanyak → 7. Cabutan undi (direkodkan oleh admin).");
+        const line2 = el("div", "", `${TIE_MODES[getTieRules(state).tieBreakMode]} · Susunan Kedudukan: ${tieRuleSummary(state)}.`);
         line2.style.cssText = "margin-top:6px;color:var(--accent);font-weight:700;";
-        const line3 = el("div", "", "Head-to-head hanya mengira perlawanan antara pasukan yang sama mata. Jika 3 pasukan atau lebih terikat, sistem bina carta kecil sesama mereka. Selepas tiga kriteria head-to-head digunakan, jika sebahagian pasukan masih terikat, tiga kriteria itu diulang untuk pasukan yang masih terikat sahaja sebelum melihat statistik keseluruhan.");
+        const line3 = el("div", "", "Setiap kriteria hanya menilai pasukan yang masih terikat selepas kriteria sebelumnya. Apabila giliran blok head-to-head, sistem membina carta kecil daripada perlawanan sesama pasukan yang masih terikat itu. Jika sebahagian pasukan dipisahkan, tiga kriteria head-to-head diulang untuk baki pasukan yang masih terikat sebelum beralih ke kriteria seterusnya. Peraturan dipilih sebelum keputusan pertama disahkan dan dikunci selepas itu; hanya Reset Semua membuka semula pilihan.");
         const line4 = el("div", "", "Jika masih seri selepas semua kriteria statistik, pasukan berkongsi kedudukan (tanda =) dan menunggu cabutan undi. Abjad nama tidak menentukan kedudukan. Admin merekod keputusan cabutan sebenar; sistem tidak membuat cabutan automatik. Perubahan skor membatalkan rekod cabutan kumpulan itu.");
         const line5 = el("div", "", "Kedudukan semasa kumpulan belum selesai adalah sementara. Lengkapkan semua perlawanan dan selesaikan semua cabutan undi sebelum menghantar pasukan layak ke kalah mati. Format ini ialah peraturan kejohanan ini; kad disiplin dan ranking FIFA tidak digunakan.");
         [line3, line4, line5].forEach(line => { line.style.marginTop = "6px"; });
@@ -2247,6 +2347,7 @@
       renderGroupsDOM();
       renderBracketDOM();
       renderFinalResults();
+      renderTieRuleControls();
       if ($("standingReasonDialog").open) refreshStandingReason();
       updateSyncControls();
     };
@@ -2278,6 +2379,7 @@
     $("btnLive").addEventListener("click", () => enterRole("participant"));
 
     $("teamCountLabel").textContent = getTeamList().length;
+    renderTieRuleControls();
     renderSponsorLogos($("pageSponsorLogos"));
     updateFormVisibility();
     updateSyncControls();
