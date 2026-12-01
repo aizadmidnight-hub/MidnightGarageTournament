@@ -77,6 +77,10 @@
     .lot-panel p { margin: 0 0 10px; color: var(--muted); font-size: 12px; line-height: 1.6; }
     .lot-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 10px; margin-bottom: 12px; }
     .lot-fields label { display: block; margin-bottom: 5px; font-size: 12px; }
+    /* Opaque option colors prevent white-on-white native dropdown menus. */
+    select { color-scheme: dark; color: #f6f8fb; background-color: #142438; }
+    select option, select optgroup { color: #f6f8fb; background-color: #12233a; }
+    select option:disabled { color: #9fb0c3; }
     .lot-fields option { background: #12233a; color: var(--text); }
     button:disabled { opacity: .45; cursor: not-allowed; }
     #advanceStatus { margin: 0 0 10px; color: var(--warning); font-size: 13px; line-height: 1.6; }
@@ -152,6 +156,29 @@
     .reason-table-wrap { overflow-x:auto; }
     #standingReasonBody { font-size:14px;line-height:1.7; } #standingReasonBody ol { padding-left:22px; } #standingReasonBody h3 { margin:18px 0 8px;font-size:16px;color:var(--accent); }
     @media(max-width:400px) { .match-row { gap:5px; } .match-actions button { padding:6px;font-size:11px; } }
+    .advance-options { display:flex;gap:14px;flex-wrap:wrap;justify-content:flex-end;margin:16px 0;text-align:left; }.advance-options .field { min-width:min(100%,250px);flex:0 1 340px; }
+    .elimination-help { color:var(--muted);font-size:12px;line-height:1.65;margin:8px 0 18px;padding:12px;border:1px solid var(--line);border-radius:12px; }
+    .elimination-help summary { cursor:pointer;color:var(--accent-2);font-weight:650; }
+    .bracket-shell { min-width:0; }.bracket-section + .bracket-section { margin-top:34px;padding-top:24px;border-top:1px solid var(--line); }
+    .bracket-section-head { display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:14px; }.bracket-section-head h3 { font-size:15px;margin:0; }.bracket-section-head p { font-size:12px;color:var(--muted);margin:0;line-height:1.5; }
+    .bracket-team-label { min-width:0; }.bracket-source { display:block;color:#8fa7c2;font-size:10px;margin-top:2px;font-weight:450; }.inactive-final { opacity:.65; }.inactive-final-note { color:var(--muted);font-size:11px;line-height:1.6;padding:10px 12px;margin:0; }
+    .results-export-actions { display:flex;gap:10px;justify-content:flex-end;margin-top:16px; }.results-export-actions a { text-decoration:none;display:inline-block; }
+    .results-toolbar { display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:8px 0 18px; }.results-toolbar p { margin:0;color:var(--muted);font-size:13px; }.results-toolbar > div { display:flex;gap:8px;flex-wrap:wrap; }.results-ready { border-color:#d9b86d !important;color:#f2dba2 !important; }
+    .results-pending { padding:40px 24px;background:var(--panel);border:1px solid var(--line);border-radius:18px;text-align:center;color:var(--muted);line-height:1.7; }
+    .final-results-card { position:relative;isolation:isolate;overflow:hidden;width:min(1120px,100%);margin:0 auto;padding:40px 40px 25px;border:1px solid #b79752;border-radius:24px;background:radial-gradient(ellipse at 50% 6%,rgba(202,160,75,.22),transparent 58%),linear-gradient(145deg,#15263c,#081321 65%,#172435);box-shadow:0 24px 80px rgba(0,0,0,.4); }
+    .final-results-card::before { content:"";position:absolute;inset:10px;border:1px solid rgba(224,187,106,.22);border-radius:17px;pointer-events:none;z-index:-1; }
+    .results-heading { text-align:center; }.results-brand { display:flex;align-items:center;justify-content:center;gap:15px;color:#e5c77e;font-weight:750;font-size:12px;letter-spacing:.17em; }.results-brand img { width:105px;height:66px;object-fit:contain; }.results-eyebrow { color:#dbc28b;letter-spacing:.22em;font-size:11px;font-weight:650;margin:25px 0 12px; }
+    .results-event-title { font-size:clamp(24px,3.5vw,43px);font-weight:850;line-height:1.22;margin:0 auto 15px;max-width:900px;overflow-wrap:anywhere;text-wrap:balance; }.results-rule { display:inline-block;color:#b6c3d4;border-top:1px solid rgba(219,194,139,.25);padding:12px 30px 0;font-size:12px;letter-spacing:.1em;text-transform:uppercase; }
+    .results-podium { display:grid;grid-template-columns:1fr 1.15fr 1fr;align-items:end;gap:18px;margin:38px 0 24px; }.podium-tile { min-width:0;text-align:center;position:relative;border:1px solid rgba(200,215,236,.28);border-radius:18px;background:linear-gradient(160deg,rgba(208,223,244,.09),rgba(16,32,51,.9));padding:24px 15px 0;overflow:hidden;color:#d9e5f4; }
+    .podium-rank-1 { color:#f0d38c;border-color:#bd9a52;background:linear-gradient(165deg,rgba(220,180,89,.19),rgba(29,37,40,.95));box-shadow:0 0 42px rgba(197,153,63,.08);padding-top:29px; }.podium-rank-3 { color:#dfb18c;border-color:rgba(197,146,106,.4);background:linear-gradient(165deg,rgba(170,119,77,.13),rgba(16,32,51,.9)); }
+    .results-trophy { width:75px;height:75px;margin:0 auto 15px;display:block; }.podium-medal { display:grid;place-items:center;width:53px;height:53px;border:1px solid currentColor;border-radius:50%;font-size:19px;font-weight:750;margin:7px auto 19px; }
+    .podium-label { text-transform:uppercase;letter-spacing:.15em;font-size:12px;margin:0 0 15px;line-height:1.5; }.podium-team { color:#fff;font-size:clamp(17px,2.1vw,28px);font-weight:800;line-height:1.3;margin:0 0 17px;overflow-wrap:anywhere; }.podium-rank-1 .podium-team { font-size:clamp(21px,2.8vw,36px); }.podium-base { margin:22px -15px 0;padding:15px;font-size:43px;line-height:1;font-weight:850;color:currentColor;background:rgba(255,255,255,.035);border-top:1px solid rgba(255,255,255,.09); }.podium-rank-1 .podium-base { padding-top:26px;padding-bottom:25px;font-size:58px; }
+    .results-podium.podium-two { grid-template-columns:1fr 1.15fr;max-width:750px;margin-left:auto;margin-right:auto; }
+    .results-fourth { display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap;border:1px solid rgba(164,186,213,.22);border-radius:13px;padding:15px 22px;background:rgba(255,255,255,.025); }.fourth-number { font-size:27px;font-weight:800;color:#9eb5cf; }.results-fourth h3 { color:#aabdd4;text-transform:uppercase;letter-spacing:.13em;font-size:11px;margin:0; }.results-fourth p { color:white;font-weight:750;font-size:20px;margin:0;overflow-wrap:anywhere;min-width:0; }
+    .results-footer { text-align:center;margin:27px 0 2px; }.results-footer p { color:#d5bc83;font-size:11px;letter-spacing:.16em;margin:0 0 13px; }.results-footer img { display:block;max-width:210px;max-height:55px;object-fit:contain;margin:0 auto 13px; }.results-footer small { color:#7f93ae;font-size:9px;letter-spacing:.14em; }
+    body.results-photo-mode { padding:16px;background:#07111f; }body.results-photo-mode .hero,body.results-photo-mode .sync-panel,body.results-photo-mode #championBanner,body.results-photo-mode .nav-tabs,body.results-photo-mode #toast { display:none !important; }body.results-photo-mode .results-toolbar { width:min(1120px,100%);margin:0 auto 14px; }
+    @media(max-width:600px) { .final-results-card { padding:26px 20px 22px;border-radius:18px; }.results-brand { flex-direction:column;gap:8px;font-size:10px; }.results-brand img { width:100px;height:60px; }.results-eyebrow { font-size:9px;letter-spacing:.15em; }.results-podium,.results-podium.podium-two { grid-template-columns:1fr;gap:14px;margin-top:25px; }.podium-rank-1 { order:-1; }.podium-tile { display:grid;grid-template-columns:58px minmax(0,1fr);text-align:left;align-items:center;padding:18px;gap:0 15px; }.podium-tile .podium-team { grid-column:2;margin:5px 0 0;font-size:21px; }.podium-tile .podium-label { grid-column:2;grid-row:1;margin:0;font-size:10px; }.podium-rank-1 .podium-team { font-size:26px; }.results-trophy,.podium-medal { grid-column:1;grid-row:1 / span 4;width:52px;height:64px;margin:0; }.podium-medal { height:50px; }.podium-base { display:none; }.results-fourth { gap:10px 14px;justify-content:flex-start; }.results-fourth p { flex-basis:100%;font-size:20px; }.results-footer p { font-size:9px;letter-spacing:.1em; }.results-toolbar button { font-size:12px;padding:10px 12px; } }
+
   </style>
 </head>
 <body>
@@ -194,7 +221,7 @@
       <details>
         <summary>Info Penyegerakan Admin</summary>
         <p>Semua admin dan penonton menerima kemas kini secara langsung apabila bersambung. Admin boleh mengemas kini perlawanan berbeza serentak. Isi kedua-dua skor dan tekan Sahkan Keputusan. Keputusan yang disahkan dikunci; tekan ikon Edit untuk membetulkannya, kemudian Sahkan Semula. Tunggu status Berjaya disimpan sebelum menutup halaman.</p>
-        <p>Jika perlawanan sama telah diubah oleh admin lain, simpanan berdasarkan skor lama akan dihentikan untuk semakan. Draf yang masih ditaip kekal apabila perlawanan lain dikemas kini. Guna Data Terkini membuang draf pada peranti ini sahaja. Tetapan dan senarai pasukan dihantar melalui Jana Jadual; perubahan itu menggantikan jadual sedia ada selepas pengesahan. Semua admin perlu menggunakan versi TOURNAMENT 2.1 yang sama.</p>
+        <p>Jika perlawanan sama telah diubah oleh admin lain, simpanan berdasarkan skor lama akan dihentikan untuk semakan. Draf yang masih ditaip kekal apabila perlawanan lain dikemas kini. Guna Data Terkini membuang draf pada peranti ini sahaja. Tetapan dan senarai pasukan dihantar melalui Jana Jadual; perubahan itu menggantikan jadual sedia ada selepas pengesahan. Semua admin perlu menggunakan versi TOURNAMENT 3.0.1 yang sama.</p>
       </details>
     </aside>
 
@@ -207,6 +234,7 @@
       <button class="nav-btn active admin-only" data-tab="setupView" type="button">⚙️ 1. Tetapan & Pasukan</button>
       <button class="nav-btn" data-tab="groupView" id="tabGroupBtn" type="button">📊 Peringkat Kumpulan & Jadual</button>
       <button class="nav-btn" data-tab="bracketView" id="tabBracketBtn" type="button">🏆 Carta Kalah Mati (Bracket)</button>
+      <button class="nav-btn" data-tab="resultsView" id="tabResultsBtn" type="button">Keputusan Akhir</button>
     </div>
 
     <!-- BAHAGIAN 1: TETAPAN ADMIN -->
@@ -223,9 +251,25 @@
               <label>Format Kejohanan</label>
               <select id="formatSelect">
                 <option value="group_knockout">Kumpulan (Liga) + Kalah Mati</option>
-                <option value="knockout">Kalah Mati Terus (Single Elimination)</option>
+                <option value="knockout">Kalah Mati Terus</option>
                 <option value="league">Liga Penuh (Round Robin Sahaja)</option>
               </select>
+            </div>
+            <div id="eliminationOptions">
+              <div class="field">
+                <label for="eliminationModeSelect">Format Pusingan Kalah Mati</label>
+                <select id="eliminationModeSelect"><option value="single">Single Elimination — kalah sekali tersingkir</option><option value="double">Double Elimination — kalah dua kali tersingkir</option></select>
+              </div>
+              <div class="field" id="thirdPlaceField">
+                <label for="thirdPlaceSelect">Perlawanan Tempat Ketiga / Keempat</label>
+                <select id="thirdPlaceSelect"><option value="no">Tidak aktif — ketiga bersama</option><option value="yes">Aktif — tentukan tempat ketiga dan keempat</option></select>
+              </div>
+              <details class="elimination-help"><summary>Info format kalah mati & keputusan akhir</summary>
+                <p>Single Elimination: pasukan yang kalah tersingkir. Jika perlawanan tempat ketiga aktif, dua pasukan yang kalah separuh akhir bertemu untuk menentukan tempat ketiga dan keempat. Jika dimatikan, kedua-duanya berkongsi tempat ketiga. Dengan dua pasukan sahaja, hanya johan dan naib johan dipaparkan.</p>
+                <p>Double Elimination: kekalahan pertama menghantar pasukan ke bracket bawah; kekalahan kedua menyingkirkannya. Juara bracket atas bertemu juara bracket bawah dalam Grand Final. Jika juara bracket bawah menang, Final Penentuan diaktifkan supaya setiap pasukan hanya tersingkir selepas dua kekalahan. Tempat ketiga dan keempat ditentukan melalui penyingkiran terakhir di bracket bawah.</p>
+                <p>BYE memberi laluan tanpa perlawanan dan tidak dikira sebagai kekalahan. Skor penalti diisi berasingan apabila skor seri. Pilih format sebelum Jana Jadual; menjana semula menggantikan skor lama. Pilihan ini juga digunakan selepas import Group Draw. Selepas kumpulan selesai, format kalah mati juga boleh dipilih di bahagian Hantar Pasukan Layak tanpa memadam skor kumpulan.</p>
+                <p>Keputusan akhir muncul secara automatik selepas semua perlawanan yang diperlukan disahkan. Pembetulan skor akan mengemas kini atau menarik balik keputusan akhir jika ada perlawanan yang perlu dimainkan semula. Paparan Foto dan Simpan Gambar tersedia untuk admin dan penonton.</p>
+              </details>
             </div>
             <div class="field" id="groupCountField">
               <label>Bilangan Kumpulan</label>
@@ -300,6 +344,10 @@
       <div id="groupsContainer"></div>
       <div class="admin-only" style="text-align:right;margin-bottom:20px;" id="advanceKnockoutWrap">
         <p id="advanceStatus" role="status" aria-live="polite"></p>
+        <div class="advance-options">
+          <div class="field"><label for="advanceEliminationMode">Format Kalah Mati</label><select id="advanceEliminationMode" data-admin-write="true"><option value="single">Single Elimination</option><option value="double">Double Elimination</option></select></div>
+          <div class="field" id="advanceThirdPlaceField"><label for="advanceThirdPlace">Perlawanan Tempat Ketiga / Keempat</label><select id="advanceThirdPlace" data-admin-write="true"><option value="no">Tidak aktif — ketiga bersama</option><option value="yes">Aktif</option></select></div>
+        </div>
         <button id="btnAdvanceKnockout" class="primary-btn" type="button">Hantar Pasukan Layak ke Bracket Kalah Mati →</button>
       </div>
     </section>
@@ -313,13 +361,24 @@
         </div>
         <div class="card-body">
           <p id="bracketReviewNotice" class="bracket-review" role="status" hidden></p>
-          <div id="bracketContainer" class="bracket-wrap"></div>
+          <div id="bracketContainer" class="bracket-shell"></div>
         </div>
       </article>
+    </section>
+    <section id="resultsView" class="view-section">
+      <div class="results-toolbar"><p>Keputusan rasmi kejohanan</p><div><button id="resultsPhotoBtn" class="secondary-btn" type="button">Paparan Foto</button><button id="resultsDownloadBtn" class="primary-btn" type="button">Simpan Gambar PNG</button></div></div>
+      <p id="resultsPending" class="results-pending" role="status"></p>
+      <div id="finalResultsCard" class="final-results-card" hidden></div>
     </section>
   </main>
 
   <div id="toast" class="toast"></div>
+  <dialog id="resultsExportDialog" class="transfer-dialog" aria-labelledby="resultsExportTitle">
+    <h2 id="resultsExportTitle">Gambar Keputusan Kejohanan</h2>
+    <p>Gambar sedia untuk disimpan atau dikongsi. Pada telefon, anda juga boleh tekan lama pada gambar untuk menyimpannya.</p>
+    <img id="resultsPNGPreview" alt="Keputusan rasmi kejohanan dalam format PNG" style="display:block;width:100%;height:auto;border-radius:12px;" />
+    <div class="results-export-actions"><a id="resultsPNGLink" class="primary-btn" download>Simpan PNG</a><button id="resultsExportClose" class="secondary-btn" type="button">Tutup</button></div>
+  </dialog>
   <dialog id="importTournamentDrawDialog" class="transfer-dialog" aria-labelledby="importTournamentDrawTitle">
     <h2 id="importTournamentDrawTitle">Semak Hasil Draw</h2>
     <div class="field">
@@ -330,6 +389,8 @@
       <label for="importQualifyCount">Pasukan layak ke kalah mati bagi setiap kumpulan</label>
       <select id="importQualifyCount"></select>
     </div>
+    <div class="field"><label for="importEliminationMode">Format Kalah Mati Selepas Kumpulan</label><select id="importEliminationMode" data-admin-write="true"><option value="single">Single Elimination</option><option value="double">Double Elimination</option></select></div>
+    <div class="field" id="importThirdPlaceField"><label for="importThirdPlace">Perlawanan Tempat Ketiga / Keempat</label><select id="importThirdPlace" data-admin-write="true"><option value="no">Tidak aktif — ketiga bersama</option><option value="yes">Aktif</option></select></div>
     <p id="importTournamentDrawStats"></p>
     <div id="importTournamentDrawPreview" class="transfer-groups"></div>
     <p id="importTournamentDrawReplaceNote"></p>
@@ -381,11 +442,13 @@
     const STORAGE_KEY = "midnightGarageTourneyV1";
     const DEFAULT_TOURNAMENT_TITLE = "MIDNIGHT GARAGE TOURNAMENT";
     const QUALIFY_COUNTS = [1, 2, 3, 4];
-    const SYNC_PROTOCOL = 3;
+    const SYNC_PROTOCOL = 4;
     let userRole = null;
     let state = {
       title: DEFAULT_TOURNAMENT_TITLE,
       format: "group_knockout",
+      eliminationMode: "single",
+      thirdPlace: false,
       assignMode: "auto",
       groupCount: 2,
       qualifyCount: 2,
@@ -482,6 +545,8 @@
       return {
         title: typeof data.title === "string" && data.title.trim() ? data.title : DEFAULT_TOURNAMENT_TITLE,
         format: ["group_knockout", "knockout", "league"].includes(data.format) ? data.format : "group_knockout",
+        eliminationMode: data.eliminationMode === "double" ? "double" : "single",
+        thirdPlace: data.eliminationMode !== "double" && data.thirdPlace === true,
         assignMode: data.assignMode === "manual" ? "manual" : "auto",
         groupCount: Number(data.groupCount) || 2, qualifyCount: QUALIFY_COUNTS.includes(Number(data.qualifyCount)) ? Number(data.qualifyCount) : 2,
         teamsText: typeof data.teamsText === "string" ? data.teamsText : "", groups, bracket,
@@ -493,9 +558,9 @@
       revision: Number(raw?._sync?.revision) || 0,
       generation: Number(raw?._sync?.generation) || 0
     });
-    const topology = data => canonical({ format: data.format,
+    const topology = data => canonical({ format: data.format, eliminationMode: data.eliminationMode, thirdPlace: data.thirdPlace,
       groups: data.groups.map(g => ({ teams: g.teams, matches: g.matches.map(m => [m.id, m.home, m.away]) })),
-      bracket: data.bracket.map((r, i) => r.matches.map(m => i ? m.id : [m.id, m.home, m.away]))
+      bracket: data.bracket.map((r, i) => ({ stage: r.stage, matches: r.matches.map(m => [i ? m.id : [m.id, m.home, m.away], m.homeFrom, m.awayFrom, m.resetAfter]) }))
     });
     const groupResults = group => ({ teams: group.teams, matches: group.matches, tieBreakLots: group.tieBreakLots || [] });
     const mergeTournamentChange = (raw, change, checkApproval = false) => {
@@ -513,7 +578,7 @@
         const matches = change.scope === "group" ? next.groups[change.outer]?.matches : next.bracket[change.outer]?.matches;
         const match = matches?.[change.match];
         if (!match || !same(match, change.expected)) return { conflict: "Keputusan telah diubah oleh admin lain. Semak keputusan terkini dahulu." };
-        if (change.scope === "knockout" && [match.home, match.away].some(team => team === "BYE" || team === "Menunggu")) return { conflict: "Pasukan perlawanan ini belum dimuktamadkan." };
+        if (change.scope === "knockout" && (match.inactive || !isResetRequired(next.bracket, match) || [match.home, match.away].some(team => team === "BYE" || team === "Menunggu"))) return { conflict: "Pasukan perlawanan ini belum dimuktamadkan." };
         if (change.scope === "knockout" && getBracketReview(current).stale) return { conflict: getBracketReview(current).reason };
         if (!change.clear && (parseScore(change.homeScore) === null || parseScore(change.awayScore) === null)) throw new Error("INVALID_SCORE");
         const needsPenalty = change.scope === "knockout" && !change.clear && Number(change.homeScore) === Number(change.awayScore);
@@ -550,9 +615,9 @@
     let serverState = null, serverMeta = { protocol: 0, revision: 0, generation: 0 };
     let connected = false, hydrated = false, saving = false, realtimeAttached = false, hydrating = false;
     let syncError = "", syncIssue = "", lastSaved = "", connectionRef = null;
-    let setupDirty = false, setupBase = null, pendingImportBase = null;
+    let setupDirty = false, setupBase = null, pendingImportBase = null, advanceOptionsDirty = false;
     const scoreDrafts = new Map();
-    const setupIds = ["tourneyNameInput", "formatSelect", "assignModeSelect", "groupCountSelect", "qualifyCountSelect", "teamsTextarea"];
+    const setupIds = ["tourneyNameInput", "formatSelect", "assignModeSelect", "groupCountSelect", "qualifyCountSelect", "eliminationModeSelect", "thirdPlaceSelect", "teamsTextarea"];
     const currentBase = () => ({ expected: copy(serverState), generation: serverMeta.generation, topology: topology(serverState) });
     const hasConnection = () => connected && navigator.onLine !== false;
     const updateSyncControls = () => {
@@ -572,7 +637,7 @@
       else if (hydrated) {
         status = syncIssue ? "conflict" : "saved";
         label = syncIssue ? "PERLU SEMAKAN" : userRole === "admin" ? "TERKINI · ADMIN" : "TERKINI · LIVE";
-        message = syncIssue || (lastSaved ? `Berjaya disimpan pada ${lastSaved}. Semua admin dan penonton menerima kemas kini secara langsung.` : "Data terkini diterima. Kemas kini daripada admin lain akan dipaparkan secara automatik. TOURNAMENT 2.1");
+        message = syncIssue || (lastSaved ? `Berjaya disimpan pada ${lastSaved}. Semua admin dan penonton menerima kemas kini secara langsung.` : "Data terkini diterima. Kemas kini daripada admin lain akan dipaparkan secara automatik. TOURNAMENT 3.0.1");
         if (!syncIssue && userRole === "admin" && (setupDirty || scoreDrafts.size)) {
           status = "waiting"; label = "DRAF BELUM DISIMPAN";
           message = scoreDrafts.size ? "Ada keputusan yang sedang disunting pada peranti ini. Isi kedua-dua skor dan tekan Sahkan Keputusan atau Sahkan Semula; tunggu pengesahan server." : "Tetapan atau senarai pasukan pada peranti ini belum disimpan. Gunakan Jana Jadual untuk menghantar perubahan selepas menyemak kesannya pada jadual dan skor.";
@@ -594,6 +659,7 @@
     const hydrateSetup = () => {
       if (setupDirty) return;
       $("formatSelect").value = state.format; $("assignModeSelect").value = state.assignMode;
+      $("eliminationModeSelect").value = state.eliminationMode || "single"; $("thirdPlaceSelect").value = state.thirdPlace ? "yes" : "no";
       $("groupCountSelect").value = String(state.groupCount); $("qualifyCountSelect").value = String(state.qualifyCount);
       $("manualGroupsBox").replaceChildren();
       updateFormVisibility();
@@ -619,7 +685,7 @@
     const acceptServerData = raw => {
       const meta = readSyncMeta(raw);
       if (meta.protocol > SYNC_PROTOCOL || (serverMeta.protocol === SYNC_PROTOCOL && meta.protocol < SYNC_PROTOCOL)) {
-        syncError = "Versi data telah berubah. Pastikan semua admin menggunakan versi TOURNAMENT 2.1 yang sama, kemudian muat semula halaman.";
+        syncError = "Versi data telah berubah. Pastikan semua admin menggunakan versi TOURNAMENT 3.0.1 yang sama, kemudian muat semula halaman.";
         hydrated = false; updateSyncStatus(); return false;
       }
       if (meta.revision < serverMeta.revision) return true;
@@ -760,7 +826,7 @@
       const match = getResultMatch(state, scope, outer, index), scores = getMatchScores(match);
       const key = matchDraftKey(scope, outer, index), draft = scoreDrafts.get(key);
       const wrap = el("div", "match-editor"), actions = el("div", "match-actions");
-      const unavailable = scope === "knockout" && (getBracketReview(state).stale || [match.home, match.away].some(team => ["BYE", "Menunggu"].includes(team)));
+      const unavailable = scope === "knockout" && (getBracketReview(state).stale || match.inactive || [match.home, match.away].some(team => ["BYE", "Menunggu"].includes(team)));
       const badge = () => {
         if (scope === "knockout" && (match.home === "BYE" || match.away === "BYE")) { wrap.appendChild(el("div", "score-badge", "BYE")); return; }
         wrap.appendChild(el("div", "score-badge", scores ? `${scores[0]} : ${scores[1]}` : "- : -"));
@@ -839,6 +905,7 @@
     const switchTab = tabId => {
       document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabId));
       document.querySelectorAll(".view-section").forEach(s => s.classList.toggle("active", s.id === tabId));
+      if (tabId !== "resultsView") { document.body.classList.remove("results-photo-mode"); $("resultsPhotoBtn").textContent = "Paparan Foto"; }
       if (tabId === "bracketView") queueBracketLayout();
     };
 
@@ -882,6 +949,8 @@
     const updateFormVisibility = () => {
       const fmt = $("formatSelect").value;
       const isManual = $("assignModeSelect").value === "manual";
+      $("eliminationOptions").hidden = fmt === "league";
+      $("thirdPlaceField").hidden = $("eliminationModeSelect").value === "double";
       $("groupCountField").style.display = fmt === "knockout" ? "none" : "block";
       $("assignModeField").style.display = fmt === "group_knockout" ? "block" : "none";
       $("qualifyCountField").style.display = fmt === "group_knockout" ? "block" : "none";
@@ -896,6 +965,7 @@
       }
     };
 
+    $("eliminationModeSelect").addEventListener("change", updateFormVisibility);
     $("assignModeSelect").addEventListener("change", updateFormVisibility);
     $("groupCountSelect").addEventListener("change", updateFormVisibility);
 
@@ -974,42 +1044,147 @@
       return propagateBracket(rounds);
     };
 
+    const realTeam = team => typeof team === "string" && team !== "BYE" && team !== "Menunggu";
+    const roundStage = round => round.stage || "winners";
+    const matchSource = (match, outcome = "winner") => ({ matchId: match.id, outcome });
+    const emptyKnockoutMatch = (id, homeFrom, awayFrom) => ({ id, home: "Menunggu", away: "Menunggu", homeFrom, awayFrom,
+      homeScore: "", awayScore: "", homePenalty: "", awayPenalty: "", confirmed: false });
+    const clearKnockoutResult = match => { match.homeScore = ""; match.awayScore = ""; match.homePenalty = ""; match.awayPenalty = ""; match.confirmed = false; };
+    const bracketEntries = rounds => rounds.flatMap((round, r) => round.matches.map((match, m) => ({ round, r, m, match })));
+    const getMatchSources = (rounds, r, m) => {
+      const match = rounds[r].matches[m];
+      if (match.homeFrom || match.awayFrom) return [match.homeFrom, match.awayFrom];
+      const previous = rounds.slice(0, r).filter(round => roundStage(round) === "winners").at(-1);
+      return roundStage(rounds[r]) === "winners" && previous ? [matchSource(previous.matches[m * 2]), matchSource(previous.matches[m * 2 + 1])] : [];
+    };
+    const buildConfiguredKnockout = (teams, tournament = state) => {
+      const rounds = buildKnockoutRounds(teams);
+      if (!rounds.length) return rounds;
+      const winners = [...rounds], lastWinner = winners.at(-1).matches[0];
+      if (tournament.eliminationMode === "double") {
+        winners.forEach((round, r) => {
+          round.stage = "winners";
+          round.name = r === winners.length - 1 ? "Final Bracket Atas" : round.name;
+          round.matches.forEach((match, m) => { match.code = `W${r + 1}.${m + 1}`;
+            if (r) { match.homeFrom = matchSource(winners[r - 1].matches[m * 2]); match.awayFrom = matchSource(winners[r - 1].matches[m * 2 + 1]); }
+          });
+        });
+        let lower = null, lowerNumber = 0;
+        const addLower = matches => {
+          lowerNumber++;
+          matches.forEach((match, m) => { match.code = `L${lowerNumber}.${m + 1}`; });
+          const round = { name: `Bracket Bawah ${lowerNumber}`, stage: "losers", matches };
+          rounds.push(round); lower = round; return round;
+        };
+        if (winners.length > 1) {
+          addLower(Array.from({ length: winners[0].matches.length / 2 }, (_, i) => emptyKnockoutMatch(`lb1-${i}`,
+            matchSource(winners[0].matches[i * 2], "loser"), matchSource(winners[0].matches[i * 2 + 1], "loser"))));
+          for (let r = 1; r < winners.length; r++) {
+            const previous = lower, count = winners[r].matches.length;
+            // Cross incoming losers on alternating rounds to reduce immediate rematches.
+            addLower(Array.from({ length: count }, (_, i) => emptyKnockoutMatch(`lb${lowerNumber + 1}-${i}`,
+              matchSource(previous.matches[i]), matchSource(winners[r].matches[r % 2 ? count - 1 - i : i], "loser"))));
+            if (count > 1) {
+              const previousDrop = lower;
+              addLower(Array.from({ length: count / 2 }, (_, i) => emptyKnockoutMatch(`lb${lowerNumber + 1}-${i}`,
+                matchSource(previousDrop.matches[i * 2]), matchSource(previousDrop.matches[i * 2 + 1]))));
+            }
+          }
+          lower.name = "Final Bracket Bawah";
+        }
+        const grand = emptyKnockoutMatch("grand-final", matchSource(lastWinner), matchSource(lower ? lower.matches[0] : lastWinner, lower ? "winner" : "loser"));
+        grand.code = "GF1";
+        const reset = emptyKnockoutMatch("grand-final-reset", grand.homeFrom, grand.awayFrom);
+        reset.code = "GF2"; reset.resetAfter = grand.id; reset.inactive = true;
+        rounds.push({ name: "Grand Final", stage: "grand_final", matches: [grand] }, { name: "Final Penentuan", stage: "reset_final", matches: [reset] });
+      } else if (tournament.thirdPlace && winners.length > 1) {
+        const semi = winners.at(-2);
+        const bronze = emptyKnockoutMatch("third-place", matchSource(semi.matches[0], "loser"), matchSource(semi.matches[1], "loser"));
+        bronze.code = "P3";
+        rounds.push({ name: "Tempat Ketiga / Keempat", stage: "third_place", matches: [bronze] });
+      }
+      return propagateBracket(rounds, tournament);
+    };
     const getKnockoutWinner = match => {
-      const real = team => team !== "BYE" && team !== "Menunggu";
-      if (match.away === "BYE" && real(match.home)) return match.home;
-      if (match.home === "BYE" && real(match.away)) return match.away;
-      if (!real(match.home) || !real(match.away)) return "Menunggu";
+      if (!match || match.inactive) return "Menunggu";
+      if (match.home === "BYE" && match.away === "BYE") return "BYE";
+      if (match.away === "BYE" && realTeam(match.home)) return match.home;
+      if (match.home === "BYE" && realTeam(match.away)) return match.away;
+      if (!realTeam(match.home) || !realTeam(match.away)) return "Menunggu";
       const scores = getMatchScores(match);
       if (!scores) return "Menunggu";
       if (scores[0] !== scores[1]) return scores[0] > scores[1] ? match.home : match.away;
       const hp = parseScore(match.homePenalty), ap = parseScore(match.awayPenalty);
       return hp !== null && ap !== null && hp !== ap ? hp > ap ? match.home : match.away : "Menunggu";
     };
+    const getKnockoutLoser = match => {
+      const winner = getKnockoutWinner(match);
+      if (winner === "Menunggu") return "Menunggu";
+      if (!realTeam(match.home) || !realTeam(match.away)) return "BYE";
+      return winner === match.home ? match.away : match.home;
+    };
+    const isResetRequired = (rounds, match) => {
+      if (!match.resetAfter) return true;
+      const grand = bracketEntries(rounds).find(entry => entry.match.id === match.resetAfter)?.match;
+      return !!grand && realTeam(grand.away) && getKnockoutWinner(grand) === grand.away;
+    };
     const propagateBracket = (rounds, tournament = state) => {
       tournament.champion = "";
-      for (let r = 0; r < rounds.length; r++) {
-        const matches = rounds[r].matches;
-        for (let m = 0; m < matches.length; m++) {
-          const match = matches[m];
-          const winner = getKnockoutWinner(match);
-
-          if (r + 1 < rounds.length) {
-            const targetMatch = rounds[r + 1].matches[Math.floor(m / 2)];
-            const side = m % 2 === 0 ? "home" : "away";
-            if (targetMatch[side] !== winner) {
-              targetMatch[side] = winner;
-              targetMatch.homeScore = "";
-              targetMatch.awayScore = "";
-              targetMatch.homePenalty = "";
-              targetMatch.awayPenalty = "";
-              targetMatch.confirmed = false;
-            }
-          } else if (winner !== "Menunggu") {
-            tournament.champion = winner;
-          }
+      const entries = bracketEntries(rounds), byId = new Map(entries.map(entry => [entry.match.id, entry.match]));
+      entries.forEach(({ match, r, m }) => {
+        const sources = getMatchSources(rounds, r, m);
+        sources.forEach((source, side) => {
+          const upstream = source && byId.get(source.matchId);
+          const team = upstream ? (source.outcome === "loser" ? getKnockoutLoser(upstream) : getKnockoutWinner(upstream)) : "Menunggu";
+          const field = side ? "away" : "home";
+          if (match[field] !== team) { match[field] = team; clearKnockoutResult(match); }
+        });
+        if (match.resetAfter) {
+          match.inactive = !isResetRequired(rounds, match);
+          if (match.inactive) clearKnockoutResult(match);
         }
-      }
+        if (!match.inactive && [match.home, match.away].includes("BYE") && ![match.home, match.away].includes("Menunggu")) {
+          clearKnockoutResult(match);
+          if (realTeam(match.home) || realTeam(match.away)) { match.homeScore = match.home === "BYE" ? "0" : "1"; match.awayScore = match.away === "BYE" ? "0" : "1"; match.confirmed = true; }
+        }
+      });
+      const ranking = getFinalRanking({ ...tournament, bracket: rounds }, false);
+      tournament.champion = ranking.complete ? ranking.placements.find(place => place.rank === 1)?.teams[0] || "" : "";
       return rounds;
+    };
+    const getFinalRanking = (tournament = state, review = true) => {
+      const pending = reason => ({ complete: false, placements: [], reason });
+      if (tournament.format === "league") {
+        const group = tournament.groups?.[0];
+        if (!group || !isGroupComplete(group)) return pending("Lengkapkan dan sahkan semua perlawanan liga dahulu.");
+        const rows = computeStandings(group);
+        if (getPendingTies(rows).length) return pending("Selesaikan cabutan undi untuk memuktamadkan kedudukan liga.");
+        return { complete: true, reason: "", placements: rows.slice(0, 4).map(row => ({ rank: row.rank, teams: [row.team] })) };
+      }
+      const rounds = tournament.bracket || [];
+      if (!rounds.length) return pending("Keputusan akhir akan dipaparkan selepas semua perlawanan disahkan.");
+      if (review && getBracketReview(tournament).stale) return pending("Bracket perlu disemak semula sebelum keputusan akhir boleh dipaparkan.");
+      const entries = bracketEntries(rounds), isDouble = rounds.some(round => roundStage(round) === "grand_final");
+      const outstanding = entries.some(({ match }) => !match.inactive && getKnockoutWinner(match) === "Menunggu");
+      if (outstanding) return pending("Lengkapkan semua perlawanan yang diperlukan, termasuk penentuan tempat ketiga atau final penentuan jika aktif.");
+      const final = isDouble ? (entries.find(entry => entry.match.resetAfter && isResetRequired(rounds, entry.match)) || entries.find(entry => roundStage(entry.round) === "grand_final"))?.match : rounds.filter(round => roundStage(round) === "winners").at(-1)?.matches[0];
+      if (!final || !realTeam(getKnockoutWinner(final))) return pending("Juara belum dimuktamadkan.");
+      const placements = [{ rank: 1, teams: [getKnockoutWinner(final)] }, { rank: 2, teams: [getKnockoutLoser(final)] }];
+      const used = new Set(placements.flatMap(place => place.teams));
+      const add = (rank, teams) => { const unique = [...new Set(teams)].filter(team => realTeam(team) && !used.has(team)); if (unique.length) { placements.push({ rank, teams: unique }); unique.forEach(team => used.add(team)); } };
+      const bronze = rounds.find(round => roundStage(round) === "third_place")?.matches[0];
+      if (isDouble) {
+        let rank = 3;
+        rounds.filter(round => roundStage(round) === "losers").reverse().forEach(round => {
+          const eliminated = round.matches.filter(match => realTeam(match.home) && realTeam(match.away)).map(getKnockoutLoser).filter(team => !used.has(team));
+          if (rank <= 4 && eliminated.length) { add(rank, eliminated); rank += eliminated.length; }
+        });
+      } else if (bronze) { add(3, [getKnockoutWinner(bronze)]); add(4, [getKnockoutLoser(bronze)]); }
+      else {
+        const semi = rounds.filter(round => roundStage(round) === "winners").at(-2);
+        if (semi) add(3, semi.matches.map(getKnockoutLoser));
+      }
+      return { complete: true, placements, reason: "" };
     };
 
     const parseScore = value => {
@@ -1282,7 +1457,7 @@
 
     const getBracketReview = (tournament = state) => {
       if (!tournament.bracket.length) return { stale: false, reason: "" };
-      if (tournament.bracket.some(round => round.matches.some(match => match.home === "BYE" && match.away === "BYE"))) return { stale: true, reason: "Bracket lama mengandungi BYE lawan BYE. Jana semula jadual daripada senarai pasukan untuk susunan BYE yang seimbang." };
+      if (tournament.bracket.filter(round => roundStage(round) === "winners").some(round => round.matches.some(match => match.home === "BYE" && match.away === "BYE"))) return { stale: true, reason: "Bracket lama mengandungi BYE lawan BYE. Jana semula jadual daripada senarai pasukan untuk susunan BYE yang seimbang." };
       if (tournament.format === "knockout") {
         try { validateTeamGroups([{ name: "Bracket Kalah Mati", teams: tournament.bracket[0].matches.flatMap(match => [match.home, match.away]).filter(team => team !== "BYE") }]); }
         catch (error) { return { stale: true, reason: `Bracket perlu dijana semula. ${error.message}` }; }
@@ -1298,9 +1473,9 @@
       const affected = [];
       const staleAfter = change.scope === "group" && getBracketReview(after).stale;
       before.bracket.forEach((round, r) => round.matches.forEach((match, m) => {
-        if (change.scope === "knockout" && r <= change.outer) return;
+        if (change.scope === "knockout" && r === change.outer && m === change.match) return;
         const next = after.bracket[r]?.matches[m];
-        if (played(match) && (change.scope === "group" ? staleAfter : !next || match.home !== next.home || match.away !== next.away)) affected.push({ round: r, match: m, result: copy(match) });
+        if (played(match) && (change.scope === "group" ? staleAfter : !next || match.home !== next.home || match.away !== next.away || next.inactive || !getMatchScores(next))) affected.push({ round: r, match: m, result: copy(match) });
       }));
       const requiresConfirm = affected.length > 0;
       return { requiresConfirm,
@@ -1375,6 +1550,9 @@
       pendingTournamentDraw = data;
       pendingImportBase = currentBase();
       $("importTournamentName").value = data.tournamentName;
+      $("importEliminationMode").value = $("eliminationModeSelect").value || "single";
+      $("importThirdPlace").value = $("thirdPlaceSelect").value || "no";
+      $("importThirdPlaceField").hidden = $("importEliminationMode").value === "double";
       const qualify = $("importQualifyCount");
       qualify.replaceChildren();
       const minTeams = Math.min(...data.groups.map(group => group.teams.length));
@@ -1444,6 +1622,7 @@
         }
         const groups = data.groups.map(group => ({ name: group.name, teams: [...group.teams], matches: buildRoundRobinMatches(group.teams) }));
         state = { ...state, title: data.tournamentName, format: "group_knockout", assignMode: "manual",
+          eliminationMode: $("importEliminationMode").value === "double" ? "double" : "single", thirdPlace: $("importEliminationMode").value !== "double" && $("importThirdPlace").value === "yes",
           groupCount: groups.length, qualifyCount, teamsText: groups.flatMap(group => group.teams).join("\n"),
           groups, bracket: [], champion: "" };
         $("formatSelect").value = state.format;
@@ -1477,6 +1656,7 @@
       event.target.value = "";
       readTournamentDrawFile(file);
     });
+    $("importEliminationMode").addEventListener("change", () => { $("importThirdPlaceField").hidden = $("importEliminationMode").value === "double"; });
     $("cancelTournamentDrawImportBtn").addEventListener("click", closeTournamentDrawImport);
     $("importTournamentDrawDialog").addEventListener("cancel", () => { pendingTournamentDraw = null; tournamentDrawReadId++; });
     $("applyTournamentDrawImportBtn").addEventListener("click", applyTournamentDrawImport);
@@ -1508,19 +1688,25 @@
       if ((state.groups.length || state.bracket.length) && !confirm("Jana jadual baharu? Semua skor sedia ada akan diganti.")) return;
       groups.forEach(group => { group.matches = buildRoundRobinMatches(group.teams); });
       const next = { ...state, title: $("tourneyNameInput").value.trim() || DEFAULT_TOURNAMENT_TITLE,
-        format: fmt, assignMode: isManual ? "manual" : "auto", groupCount, qualifyCount: Number($("qualifyCountSelect").value),
+        format: fmt, eliminationMode: $("eliminationModeSelect").value === "double" ? "double" : "single", thirdPlace: $("eliminationModeSelect").value !== "double" && $("thirdPlaceSelect").value === "yes", assignMode: isManual ? "manual" : "auto", groupCount, qualifyCount: Number($("qualifyCountSelect").value),
         teamsText: isManual ? groups.flatMap(group => group.teams).join("\n") : teams.join("\n"),
-        groups, bracket: fmt === "knockout" ? buildKnockoutRounds(teams) : [], champion: "" };
+        groups, bracket: [], champion: "" };
+      if (fmt === "knockout") next.bracket = buildConfiguredKnockout(teams, next);
       state = next; syncLive({ base: generationBase }); renderAll(); switchTab(fmt === "knockout" ? "bracketView" : "groupView");
     });
 
 
+    $("advanceEliminationMode").addEventListener("change", () => { advanceOptionsDirty = true; $("advanceThirdPlaceField").hidden = $("advanceEliminationMode").value === "double"; });
+    $("advanceThirdPlace").addEventListener("change", () => { advanceOptionsDirty = true; });
     $("btnAdvanceKnockout").addEventListener("click", () => {
       if (!canEditTournament()) return;
       const status = getQualificationStatus();
       if (!status.ready) return showToast(status.reason);
       if (state.bracket.length && !confirm("Jana semula bracket daripada kedudukan terkini? Semua skor kalah mati sedia ada akan diganti.")) return;
-      state.bracket = buildKnockoutRounds(status.seeds);
+      state.eliminationMode = $("advanceEliminationMode").value === "double" ? "double" : "single";
+      state.thirdPlace = state.eliminationMode !== "double" && $("advanceThirdPlace").value === "yes";
+      advanceOptionsDirty = false;
+      state.bracket = buildConfiguredKnockout(status.seeds, state);
       const labels = new Map(status.labels.map(item => [item.team, item.label]));
       state.bracket[0].matches.forEach(match => {
         match.homeSeed = labels.get(match.home) || "BYE";
@@ -1534,7 +1720,10 @@
     $("btnResetTourney").addEventListener("click", () => {
       if (!canEditTournament()) return;
       if (!confirm("Reset semua pasukan, kumpulan, jadual, skor dan bracket? Nama kejohanan akan kembali kepada MIDNIGHT GARAGE TOURNAMENT.")) return;
+      advanceOptionsDirty = false;
       state.title = DEFAULT_TOURNAMENT_TITLE;
+      state.eliminationMode = "single"; state.thirdPlace = false;
+      $("eliminationModeSelect").value = "single"; $("thirdPlaceSelect").value = "no";
       state.teamsText = "";
       state.groups = [];
       state.bracket = [];
@@ -1756,32 +1945,34 @@
     };
     let bracketLayoutFrame = null;
     const layoutBracket = () => {
-      const wrap = $("bracketContainer");
-      if (!wrap || !wrap.clientWidth || !state.bracket.length) return;
-      wrap.querySelectorAll(".bracket-connectors").forEach(node => node.remove());
-      const rounds = Array.from(wrap.querySelectorAll(".bracket-round"));
-      let unit = 156;
-      rounds.forEach((round, r) => round.querySelectorAll(".bracket-match").forEach(match => {
-        unit = Math.max(unit, (match.getBoundingClientRect().height + 24) / Math.pow(2, r));
-      }));
-      wrap.style.setProperty("--bracket-unit", `${Math.ceil(unit)}px`);
-      const origin = wrap.getBoundingClientRect();
-      const bounds = node => {
-        const rect = node.getBoundingClientRect();
-        return { left: rect.left - origin.left + wrap.scrollLeft, right: rect.right - origin.left + wrap.scrollLeft,
-          middle: rect.top - origin.top + wrap.scrollTop + rect.height / 2 };
-      };
-      const svg = svgNode("svg", { class: "bracket-connectors", "aria-hidden": "true", focusable: "false", width: wrap.scrollWidth, height: wrap.scrollHeight });
-      for (let r = 1; r < rounds.length; r++) {
-        const sources = Array.from(rounds[r - 1].querySelectorAll(".bracket-match"));
-        rounds[r].querySelectorAll(".bracket-match").forEach((target, index) => {
-          if (!sources[index * 2] || !sources[index * 2 + 1]) return;
-          const a = bounds(sources[index * 2]), b = bounds(sources[index * 2 + 1]), next = bounds(target);
-          const middle = (Math.max(a.right, b.right) + next.left) / 2;
-          svg.appendChild(svgNode("path", { d: `M ${a.right} ${a.middle} H ${middle} V ${b.middle} H ${b.right} M ${middle} ${next.middle} H ${next.left}` }));
+      const root = $("bracketContainer");
+      if (!root || !root.clientWidth || !state.bracket.length) return;
+      root.querySelectorAll(".bracket-lane").forEach(wrap => {
+        wrap.querySelectorAll(".bracket-connectors").forEach(node => node.remove());
+        const rounds = Array.from(wrap.querySelectorAll(".bracket-round"));
+        let unit = 156;
+        rounds.forEach(round => round.querySelectorAll(".bracket-match").forEach(match => {
+          unit = Math.max(unit, (match.getBoundingClientRect().height + 24) / Number(match.dataset.span || 1));
+        }));
+        wrap.style.setProperty("--bracket-unit", `${Math.ceil(unit)}px`);
+        const origin = wrap.getBoundingClientRect();
+        const bounds = node => { const rect = node.getBoundingClientRect(); return { left: rect.left - origin.left + wrap.scrollLeft, right: rect.right - origin.left + wrap.scrollLeft, middle: rect.top - origin.top + wrap.scrollTop + rect.height / 2 }; };
+        const cards = new Map(Array.from(wrap.querySelectorAll(".bracket-match")).map(node => [node.dataset.matchId, node]));
+        const svg = svgNode("svg", { class: "bracket-connectors", "aria-hidden": "true", focusable: "false", width: wrap.scrollWidth, height: wrap.scrollHeight });
+        cards.forEach(target => {
+          const match = state.bracket[Number(target.dataset.round)].matches[Number(target.dataset.match)];
+          const sources = getMatchSources(state.bracket, Number(target.dataset.round), Number(target.dataset.match));
+          const previous = sources.map(source => source && cards.get(source.matchId)).filter(Boolean);
+          if (!previous.length) return;
+          const next = bounds(target), from = previous.map(bounds).filter(source => source.right < next.left);
+          if (!from.length) return;
+          const middle = (Math.max(...from.map(source => source.right)) + next.left) / 2;
+          const low = Math.min(next.middle, ...from.map(source => source.middle)), high = Math.max(next.middle, ...from.map(source => source.middle));
+          const d = from.map(source => `M ${source.right} ${source.middle} H ${middle}`).join(" ") + ` M ${middle} ${low} V ${high} M ${middle} ${next.middle} H ${next.left}`;
+          svg.appendChild(svgNode("path", { d }));
         });
-      }
-      wrap.appendChild(svg);
+        wrap.appendChild(svg);
+      });
     };
     const queueBracketLayout = () => {
       if (typeof requestAnimationFrame !== "function") return;
@@ -1789,54 +1980,194 @@
       bracketLayoutFrame = requestAnimationFrame(() => { bracketLayoutFrame = null; layoutBracket(); });
     };
     window.addEventListener("resize", queueBracketLayout);
-
     const renderBracketDOM = () => {
-      const wrap = $("bracketContainer"); wrap.innerHTML = "";
+      const root = $("bracketContainer"); root.innerHTML = "";
       const review = getBracketReview(state);
       $("bracketReviewNotice").hidden = !review.stale; $("bracketReviewNotice").textContent = review.reason;
-      if (!state.bracket.length) {
-        const empty = el("div", "", "Belum ada carta kalah mati dijana."); empty.style.cssText = "color:var(--muted);padding:20px;"; wrap.appendChild(empty); return;
-      }
-      wrap.style.cssText = `--bracket-rows:${state.bracket[0].matches.length};`;
-      state.bracket.forEach((round, rIdx) => {
-        const col = el("div", "bracket-round"), title = el("h3", "round-title", round.name);
-        title.appendChild(el("span", "round-match-count", `${round.matches.length} perlawanan`)); col.appendChild(title);
-        const grid = el("div", "round-matches");
-        round.matches.forEach((m, mIdx) => {
-          const winner = getKnockoutWinner(m), scores = getMatchScores(m), key = matchDraftKey("knockout", rIdx, mIdx);
-          const editing = scoreDrafts.has(key), isBye = m.home === "BYE" || m.away === "BYE", waiting = m.home === "Menunggu" || m.away === "Menunggu";
-          const cell = el("div", "bracket-cell"), span = Math.pow(2, rIdx);
-          cell.style.gridRow = `${mIdx * span + 1} / span ${span}`;
-          cell.dataset.round = String(rIdx); cell.dataset.match = String(mIdx);
-          const match = el("div", "bracket-match"), meta = el("div", "bracket-match-top");
-          meta.appendChild(el("span", "", `Perlawanan ${mIdx + 1}`));
-          const status = review.stale ? "Perlu semakan" : editing ? "Sedang diedit" : isBye ? "BYE" : waiting ? "Menunggu" : scores ? "Disahkan" : "Belum disahkan";
-          meta.appendChild(el("span", `bracket-match-state ${review.stale ? "review" : editing ? "editing" : scores ? "confirmed" : ""}`, status)); match.appendChild(meta);
-          if (rIdx === 0 && m.homeSeed && m.awaySeed) match.appendChild(el("div", "bracket-seed-note", `${m.homeSeed} vs ${m.awaySeed}`));
-          const makeSlot = (name, value) => {
-            const node = el("div", `b-slot ${!review.stale && !editing && winner === name ? "winner" : ""}`);
-            node.appendChild(el("span", "bracket-team-name", name));
-            const score = el("span", "bracket-team-score", !isBye && scores ? value : "–"); node.appendChild(score);
-            return { node, score };
-          };
-          const home = makeSlot(m.home, m.homeScore), away = makeSlot(m.away, m.awayScore); match.append(home.node, away.node);
-          const editor = renderMatchEditor("knockout", rIdx, mIdx), fields = Array.from(editor.querySelectorAll(".score-input"));
-          const h = fields.find(node => node.dataset.scoreKey.endsWith(":homeScore")), a = fields.find(node => node.dataset.scoreKey.endsWith(":awayScore"));
-          if (h && a) {
-            const originalRow = editor.querySelectorAll(".score-box")[0];
-            home.score.remove(); away.score.remove(); home.node.appendChild(h); away.node.appendChild(a); originalRow.remove();
-          }
-          const footer = el("div", "bracket-score-area"); footer.appendChild(editor);
-          if (isBye) footer.appendChild(el("p", "result-note", "Mara tanpa perlawanan."));
-          else if (waiting) footer.appendChild(el("p", "result-note", "Menunggu keputusan pusingan sebelumnya."));
-          else if (review.stale) footer.appendChild(el("p", "result-note warning", "Kelayakan berubah — semak bracket dahulu."));
-          if (userRole === "admin" || !scores || isBye || editor.querySelectorAll(".penalty-result").length) match.appendChild(footer);
-          cell.appendChild(match); grid.appendChild(cell);
+      if (!state.bracket.length) { root.appendChild(el("p", "result-note", "Belum ada carta kalah mati dijana.")); return; }
+      const all = bracketEntries(state.bracket), byId = new Map(all.map(entry => [entry.match.id, entry.match]));
+      const lanes = [
+        { stages: ["winners"], title: state.eliminationMode === "double" ? "Bracket Atas" : "Single Elimination", note: state.eliminationMode === "double" ? "Kalah pertama → bracket bawah" : "Kalah sekali tersingkir" },
+        { stages: ["losers"], title: "Bracket Bawah", note: "Kekalahan kedua menamatkan penyertaan" },
+        { stages: ["grand_final", "reset_final"], title: "Penentuan Juara", note: "Final Penentuan dimainkan jika juara bracket bawah memenangi Grand Final" },
+        { stages: ["third_place"], title: "Penentuan Tempat Ketiga", note: "Dua pasukan yang kalah separuh akhir" }
+      ];
+      lanes.forEach(lane => {
+        const selected = state.bracket.map((round, r) => ({ round, r })).filter(({ round }) => lane.stages.includes(roundStage(round)));
+        if (!selected.length) return;
+        const section = el("section", "bracket-section"), header = el("div", "bracket-section-head");
+        header.append(el("h3", "", lane.title), el("p", "", lane.note)); section.appendChild(header);
+        const wrap = el("div", "bracket-lane bracket-wrap"), baseRows = Math.max(...selected.map(({ round }) => round.matches.length));
+        wrap.style.setProperty ? wrap.style.setProperty("--bracket-rows", String(baseRows)) : wrap.style.cssText = `--bracket-rows:${baseRows};`;
+        selected.forEach(({ round, r }) => {
+          const col = el("div", "bracket-round"), title = el("h4", "round-title", round.name);
+          title.appendChild(el("span", "round-match-count", `${round.matches.length} perlawanan`)); col.appendChild(title);
+          const grid = el("div", "round-matches");
+          round.matches.forEach((m, index) => {
+            const winner = getKnockoutWinner(m), scores = getMatchScores(m), editing = scoreDrafts.has(matchDraftKey("knockout", r, index));
+            const isBye = [m.home, m.away].includes("BYE"), waiting = [m.home, m.away].includes("Menunggu"), inactive = !!m.inactive;
+            const cell = el("div", "bracket-cell"), span = baseRows / round.matches.length;
+            cell.style.gridRow = `${index * span + 1} / span ${span}`;
+            const card = el("div", `bracket-match${inactive ? " inactive-final" : ""}`), meta = el("div", "bracket-match-top");
+            card.dataset.round = String(r); card.dataset.match = String(index); card.dataset.matchId = m.id; card.dataset.span = String(span);
+            meta.appendChild(el("span", "", m.code || `Perlawanan ${index + 1}`));
+            const status = review.stale ? "Perlu semakan" : inactive ? "Jika diperlukan" : editing ? "Sedang diedit" : isBye ? "BYE" : waiting ? "Menunggu" : scores ? "Disahkan" : "Belum disahkan";
+            meta.appendChild(el("span", `bracket-match-state ${review.stale ? "review" : editing ? "editing" : scores && !inactive ? "confirmed" : ""}`, status)); card.appendChild(meta);
+            if (r === 0 && m.homeSeed && m.awaySeed) card.appendChild(el("div", "bracket-seed-note", `${m.homeSeed} vs ${m.awaySeed}`));
+            const routes = getMatchSources(state.bracket, r, index);
+            const makeSlot = (name, value, side) => {
+              const node = el("div", `b-slot ${!review.stale && !editing && !inactive && winner === name && realTeam(name) ? "winner" : ""}`), label = el("div", "bracket-team-label");
+              label.appendChild(el("span", "bracket-team-name", name));
+              const source = routes[side], upstream = source && byId.get(source.matchId);
+              if (upstream && (state.eliminationMode === "double" || roundStage(round) === "third_place")) label.appendChild(el("small", "bracket-source", `${source.outcome === "loser" ? "Kalah" : "Menang"} ${upstream.code || upstream.id}`));
+              node.appendChild(label);
+              const score = el("span", "bracket-team-score", !isBye && !inactive && scores ? value : "–"); node.appendChild(score); return { node, score };
+            };
+            const home = makeSlot(m.home, m.homeScore, 0), away = makeSlot(m.away, m.awayScore, 1); card.append(home.node, away.node);
+            if (inactive) card.appendChild(el("p", "inactive-final-note", "Dimainkan hanya jika juara bracket bawah menang Grand Final. Jika juara bracket atas menang, kejohanan tamat."));
+            else if (m.home === "BYE" && m.away === "BYE") card.appendChild(el("p", "inactive-final-note", "Tiada perlawanan dalam laluan ini."));
+            else {
+              const editor = renderMatchEditor("knockout", r, index), fields = Array.from(editor.querySelectorAll(".score-input"));
+              const h = fields.find(node => node.dataset.scoreKey.endsWith(":homeScore")), a = fields.find(node => node.dataset.scoreKey.endsWith(":awayScore"));
+              if (h && a) { const originalRow = editor.querySelectorAll(".score-box")[0]; home.score.remove(); away.score.remove(); home.node.appendChild(h); away.node.appendChild(a); originalRow.remove(); }
+              const footer = el("div", "bracket-score-area"); footer.appendChild(editor);
+              if (isBye) footer.appendChild(el("p", "result-note", "Mara tanpa perlawanan."));
+              else if (waiting) footer.appendChild(el("p", "result-note", "Menunggu keputusan pusingan sebelumnya."));
+              else if (review.stale) footer.appendChild(el("p", "result-note warning", "Kelayakan berubah — semak bracket dahulu."));
+              if (userRole === "admin" || !scores || isBye || editor.querySelectorAll(".penalty-result").length) card.appendChild(footer);
+            }
+            cell.appendChild(card); grid.appendChild(cell);
+          });
+          col.appendChild(grid); wrap.appendChild(col);
         });
-        col.appendChild(grid); wrap.appendChild(col);
+        section.appendChild(wrap); root.appendChild(section);
       });
       queueBracketLayout();
     };
+
+    const placementLabel = place => place.rank === 1 ? "Johan" : place.rank === 2 ? "Naib Johan" : place.rank === 3 ? place.teams.length > 1 ? "Ketiga Bersama" : "Tempat Ketiga" : place.teams.length > 1 ? "Keempat Bersama" : "Tempat Keempat";
+    const formatLabel = tournament => tournament.format === "league" ? "Liga Penuh" : tournament.eliminationMode === "double" ? "Double Elimination" : "Single Elimination";
+    const createTrophyIcon = () => {
+      const svg = svgNode("svg", { viewBox: "0 0 64 64", fill: "none", stroke: "currentColor", "stroke-width": 2, "stroke-linejoin": "round", "aria-hidden": "true", class: "results-trophy" });
+      svg.appendChild(svgNode("path", { d: "M20 10h24v17c0 9-5 15-12 15s-12-6-12-15V10Z" }));
+      svg.appendChild(svgNode("path", { d: "M20 15H10v7c0 8 5 13 13 13m21-20h10v7c0 8-5 13-13 13M32 42v11m-11 2h22v5H21z" }));
+      svg.appendChild(svgNode("path", { d: "m32 18 2.4 4.8 5.3.8-3.8 3.7.9 5.3-4.8-2.5-4.8 2.5.9-5.3-3.8-3.7 5.3-.8Z", fill: "currentColor", stroke: "none" }));
+      return svg;
+    };
+    let previousResultsComplete = false, resultsExportURL = null, resultsExportSignature = null;
+    const closeResultsExport = () => {
+      $("resultsExportDialog").close();
+      if (resultsExportURL) URL.revokeObjectURL(resultsExportURL);
+      resultsExportURL = null; resultsExportSignature = null;
+    };
+    $("resultsExportClose").addEventListener("click", closeResultsExport);
+    $("resultsExportDialog").addEventListener("cancel", event => { event.preventDefault(); closeResultsExport(); });
+    const renderFinalResults = () => {
+      const ranking = getFinalRanking(), complete = ranking.complete;
+      if (resultsExportSignature && resultsExportSignature !== canonical({ title: state.title, ranking })) closeResultsExport();
+      $("finalResultsCard").hidden = !complete;
+      $("resultsPending").hidden = complete; $("resultsPending").textContent = ranking.reason;
+      $("resultsPhotoBtn").disabled = !complete; $("resultsDownloadBtn").disabled = !complete;
+      $("tabResultsBtn").classList.toggle("results-ready", complete);
+      if (!complete) { document.body.classList.remove("results-photo-mode"); $("resultsPhotoBtn").textContent = "Paparan Foto"; previousResultsComplete = false; return; }
+      const card = $("finalResultsCard"); card.replaceChildren();
+      const brand = el("div", "results-brand"), logo = el("img"); logo.src = "logo.png"; logo.alt = "Midnight Garage"; logo.onerror = () => { logo.hidden = true; };
+      brand.append(logo, el("span", "", "MIDNIGHT GARAGE"));
+      const header = el("header", "results-heading"); header.append(brand, el("p", "results-eyebrow", "KEPUTUSAN RASMI KEJOHANAN"), el("h2", "results-event-title", state.title), el("div", "results-rule", formatLabel(state)));
+      card.appendChild(header);
+      const podium = el("div", `results-podium${ranking.placements.some(place => place.rank === 3) ? "" : " podium-two"}`);
+      [2, 1, 3].forEach(rank => {
+        const place = ranking.placements.find(item => item.rank === rank); if (!place) return;
+        const tile = el("section", `podium-tile podium-rank-${rank}`);
+        if (rank === 1) tile.appendChild(createTrophyIcon());
+        else tile.appendChild(el("div", "podium-medal", String(rank).padStart(2, "0")));
+        tile.appendChild(el("h3", "podium-label", placementLabel(place)));
+        place.teams.forEach(team => tile.appendChild(el("p", "podium-team", team)));
+        tile.appendChild(el("div", "podium-base", String(rank).padStart(2, "0"))); podium.appendChild(tile);
+      });
+      card.appendChild(podium);
+      const fourth = ranking.placements.find(place => place.rank === 4);
+      if (fourth) {
+        const strip = el("section", "results-fourth"); strip.append(el("div", "fourth-number", "04"), el("h3", "", placementLabel(fourth)));
+        fourth.teams.forEach(team => strip.appendChild(el("p", "", team))); card.appendChild(strip);
+      }
+      const footer = el("footer", "results-footer"), sponsor = el("img"); sponsor.src = "sponsor.png"; sponsor.alt = "Penaja kejohanan"; sponsor.onerror = () => { sponsor.hidden = true; };
+      footer.append(el("p", "", "TAHNIAH KEPADA SEMUA PEMENANG"), sponsor, el("small", "", "MIDNIGHT GARAGE TOURNAMENT")); card.appendChild(footer);
+      if (!previousResultsComplete && userRole && serverState && !setupDirty && !scoreDrafts.size) switchTab("resultsView");
+      previousResultsComplete = !!serverState;
+    };
+    $("resultsPhotoBtn").addEventListener("click", () => {
+      if (!getFinalRanking().complete) return;
+      const enabled = document.body.classList.toggle("results-photo-mode");
+      $("resultsPhotoBtn").textContent = enabled ? "Keluar Paparan Foto" : "Paparan Foto";
+      if (enabled) { switchTab("resultsView"); window.scrollTo(0, 0); }
+    });
+    document.addEventListener("keydown", event => { if (event.key === "Escape") { document.body.classList.remove("results-photo-mode"); $("resultsPhotoBtn").textContent = "Paparan Foto"; } });
+    const downloadFinalResults = async () => {
+      const snapshot = copy(state), ranking = getFinalRanking(snapshot);
+      if (!ranking.complete) return showToast("Keputusan akhir belum dimuktamadkan.");
+      const button = $("resultsDownloadBtn"), exportSignature = canonical({ title: snapshot.title, ranking }); button.disabled = true;
+      try {
+        if (document.fonts?.ready) await document.fonts.ready;
+        const canvas = document.createElement("canvas"), ctx = canvas.getContext("2d");
+        const lines = (text, width, font) => {
+          ctx.font = font; const out = []; let line = "";
+          for (const word of String(text).split(/\s+/)) {
+            if (ctx.measureText(word).width > width) {
+              if (line) { out.push(line); line = ""; }
+              let part = ""; for (const letter of word) { if (ctx.measureText(part + letter).width > width && part) { out.push(part); part = ""; } part += letter; } line = part;
+            } else if (line && ctx.measureText(line + " " + word).width > width) { out.push(line); line = word; }
+            else line += (line ? " " : "") + word;
+          }
+          if (line) out.push(line); return out;
+        };
+        const titleLines = lines(snapshot.title, 900, "800 52px sans-serif");
+        const panels = ranking.placements.filter(place => place.rank <= 4).map(place => ({ ...place, text: place.teams.flatMap(team => lines(team, 720, `${place.rank === 1 ? 800 : 700} ${place.rank === 1 ? 50 : 40}px sans-serif`)) }));
+        const headerHeight = 300 + titleLines.length * 62;
+        const panelHeight = place => Math.max(place.rank === 1 ? 214 : 154, 90 + place.text.length * (place.rank === 1 ? 61 : 50));
+        canvas.width = 1080; canvas.height = Math.max(1350, headerHeight + panels.reduce((sum, place) => sum + panelHeight(place) + 20, 0) + 160);
+        const gradient = ctx.createLinearGradient(0, 0, 1080, canvas.height); gradient.addColorStop(0, "#15263c"); gradient.addColorStop(.55, "#091321"); gradient.addColorStop(1, "#172331"); ctx.fillStyle = gradient; ctx.fillRect(0, 0, 1080, canvas.height);
+        const glow = ctx.createRadialGradient(540, 220, 0, 540, 220, 800); glow.addColorStop(0, "rgba(215,174,83,.18)"); glow.addColorStop(1, "rgba(215,174,83,0)"); ctx.fillStyle = glow; ctx.fillRect(0, 0, 1080, canvas.height);
+        ctx.strokeStyle = "#b8944a"; ctx.lineWidth = 2; ctx.strokeRect(25, 25, 1030, canvas.height - 50); ctx.strokeStyle = "rgba(215,174,83,.25)"; ctx.strokeRect(37, 37, 1006, canvas.height - 74);
+        const loadImage = src => new Promise(resolve => {
+          const existing = Array.from(document.images).find(img => img.getAttribute("src") === src && img.complete);
+          if (existing) return resolve(existing.naturalWidth ? existing : null);
+          const img = new Image(), timer = setTimeout(() => resolve(null), 8000);
+          img.onload = () => { clearTimeout(timer); resolve(img); }; img.onerror = () => { clearTimeout(timer); resolve(null); }; img.src = src;
+        });
+        const [logo, sponsor] = await Promise.all([loadImage("logo.png"), loadImage("sponsor.png")]);
+        const drawLogo = (img, x, y, width, height) => { const scale = Math.min(width / img.width, height / img.height); ctx.drawImage(img, x + (width - img.width * scale) / 2, y + (height - img.height * scale) / 2, img.width * scale, img.height * scale); };
+        if (logo) drawLogo(logo, 415, 60, 250, 100);
+        else { ctx.fillStyle = "#e0bd71"; ctx.font = "800 28px sans-serif"; ctx.textAlign = "center"; ctx.fillText("MIDNIGHT GARAGE", 540, 125); }
+        ctx.textAlign = "center"; ctx.fillStyle = "#dcbc7c"; ctx.font = "600 21px sans-serif"; ctx.fillText("KEPUTUSAN RASMI KEJOHANAN", 540, 207);
+        ctx.fillStyle = "#ffffff"; ctx.font = "800 52px sans-serif"; titleLines.forEach((line, i) => ctx.fillText(line, 540, 280 + i * 62));
+        ctx.fillStyle = "#aabbd0"; ctx.font = "500 23px sans-serif"; ctx.fillText(formatLabel(snapshot).toUpperCase(), 540, headerHeight - 26);
+        let y = headerHeight;
+        const roundRect = (x, y, width, height, radius) => { ctx.beginPath(); ctx.roundRect(x, y, width, height, radius); };
+        panels.forEach(place => {
+          const height = panelHeight(place), color = place.rank === 1 ? "#e8c776" : place.rank === 2 ? "#ced9e8" : place.rank === 3 ? "#d9a478" : "#9eb6d0";
+          roundRect(70, y, 940, height, 22); ctx.fillStyle = place.rank === 1 ? "#28302e" : "#142336"; ctx.fill(); ctx.strokeStyle = place.rank === 1 ? "#cda65b" : "#35465b"; ctx.lineWidth = 2; ctx.stroke();
+          ctx.textAlign = "center"; ctx.fillStyle = color; ctx.font = "800 65px sans-serif"; ctx.fillText(String(place.rank).padStart(2, "0"), 146, y + height / 2 + 24);
+          ctx.textAlign = "left"; ctx.font = "700 23px sans-serif"; ctx.fillText(placementLabel(place).toUpperCase(), 225, y + 46);
+          ctx.fillStyle = "#ffffff"; ctx.font = `${place.rank === 1 ? 800 : 700} ${place.rank === 1 ? 50 : 40}px sans-serif`;
+          place.text.forEach((line, i) => ctx.fillText(line, 225, y + 104 + i * (place.rank === 1 ? 61 : 50)));
+          y += height + 20;
+        });
+        ctx.textAlign = "center"; ctx.fillStyle = "#dcbc7c"; ctx.font = "600 21px sans-serif"; ctx.fillText("TAHNIAH KEPADA SEMUA PEMENANG", 540, y + 37);
+        if (sponsor) drawLogo(sponsor, 390, y + 52, 300, 65);
+        ctx.fillStyle = "#8fa2bb"; ctx.font = "500 17px sans-serif"; ctx.fillText("MIDNIGHT GARAGE TOURNAMENT", 540, canvas.height - 50);
+        const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
+        if (!blob) throw new Error("PNG_FAILED");
+        if (exportSignature !== canonical({ title: state.title, ranking: getFinalRanking() })) return showToast("Keputusan telah berubah. Tekan Simpan Gambar PNG sekali lagi untuk versi terkini.");
+        closeResultsExport(); resultsExportURL = URL.createObjectURL(blob); resultsExportSignature = exportSignature;
+        const link = $("resultsPNGLink"); link.href = resultsExportURL;
+        link.download = `Keputusan_${snapshot.title.replace(/[^\p{L}\p{N} _-]/gu, "").slice(0, 90) || "Tournament"}.png`;
+        $("resultsPNGPreview").src = resultsExportURL; $("resultsExportDialog").showModal();
+        showToast("Gambar PNG sedia. Tekan Simpan PNG atau tekan lama pada gambar.");
+      } catch (error) { showToast("Gambar belum dapat disimpan. Gunakan Paparan Foto atau cuba semula."); }
+      finally { button.disabled = !getFinalRanking().complete; }
+    };
+    $("resultsDownloadBtn").addEventListener("click", downloadFinalResults);
 
 
     const renderAll = () => {
@@ -1846,11 +2177,14 @@
         $("teamsTextarea").value = state.teamsText;
         $("teamCountLabel").textContent = getTeamList().length;
       }
-      $("championBanner").hidden = !state.champion || getBracketReview(state).stale;
-      if (state.champion) $("championName").textContent = state.champion;
+      const finalRanking = getFinalRanking();
+      $("championBanner").hidden = !finalRanking.complete;
+      if (finalRanking.complete) $("championName").textContent = finalRanking.placements.find(place => place.rank === 1)?.teams[0] || "";
       $("tabGroupBtn").style.display = state.format === "knockout" ? "none" : "inline-block";
       $("tabBracketBtn").style.display = state.format === "league" ? "none" : "inline-block";
       $("advanceKnockoutWrap").style.display = state.format === "group_knockout" && state.groups.length ? "block" : "none";
+      if (!advanceOptionsDirty) { $("advanceEliminationMode").value = state.eliminationMode || "single"; $("advanceThirdPlace").value = state.thirdPlace ? "yes" : "no"; }
+      $("advanceThirdPlaceField").hidden = $("advanceEliminationMode").value === "double";
       const qualification = getQualificationStatus();
       $("btnAdvanceKnockout").disabled = !qualification.ready;
       $("advanceStatus").textContent = qualification.reason;
@@ -1862,6 +2196,7 @@
       }
       renderGroupsDOM();
       renderBracketDOM();
+      renderFinalResults();
       if ($("standingReasonDialog").open) refreshStandingReason();
       updateSyncControls();
     };
