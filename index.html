@@ -173,6 +173,8 @@
     .bracket-team-label { min-width:0; }.bracket-source { display:block;color:#8fa7c2;font-size:10px;margin-top:2px;font-weight:450; }.inactive-final { opacity:.65; }.inactive-final-note { color:var(--muted);font-size:11px;line-height:1.6;padding:10px 12px;margin:0; }
     .results-export-actions { display:flex;gap:10px;justify-content:flex-end;margin-top:16px; }.results-export-actions a { text-decoration:none;display:inline-block; }
     .results-toolbar { display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:8px 0 18px; }.results-toolbar p { margin:0;color:var(--muted);font-size:13px; }.results-toolbar > div { display:flex;gap:8px;flex-wrap:wrap; }.results-ready { border-color:#d9b86d !important;color:#f2dba2 !important; }
+    .pdf-export-dialog { width:min(1080px,calc(100% - 32px)); }.pdf-preview-image { display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:10px;background:#07111f; }.pdf-preview-pager { display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;margin:14px 0; }.pdf-preview-pager span { color:var(--muted);font-size:13px; }.pdf-preview-pager button { padding:8px 12px; }
+    @media(max-width:600px) { .pdf-export-dialog .pdf-preview-pager { display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;text-align:center; }.pdf-export-dialog .pdf-preview-pager button { font-size:12px;padding:8px; }.pdf-export-dialog .pdf-preview-pager span { font-size:12px; }.pdf-export-dialog .results-export-actions { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px; }.pdf-export-dialog .results-export-actions a { white-space:nowrap;text-align:center;font-size:14px;padding:11px 8px; }.pdf-export-dialog #pdfCloseBtn { grid-column:1 / -1; } }
     .results-pending { padding:40px 24px;background:var(--panel);border:1px solid var(--line);border-radius:18px;text-align:center;color:var(--muted);line-height:1.7; }
     .final-results-card { position:relative;isolation:isolate;overflow:hidden;width:min(1120px,100%);margin:0 auto;padding:40px 40px 25px;border:1px solid #b79752;border-radius:24px;background:radial-gradient(ellipse at 50% 6%,rgba(202,160,75,.22),transparent 58%),linear-gradient(145deg,#15263c,#081321 65%,#172435);box-shadow:0 24px 80px rgba(0,0,0,.4); }
     .final-results-card::before { content:"";position:absolute;inset:10px;border:1px solid rgba(224,187,106,.22);border-radius:17px;pointer-events:none;z-index:-1; }
@@ -229,8 +231,9 @@
       <details>
         <summary>Info Penyegerakan Admin</summary>
         <p>Semua admin dan penonton menerima kemas kini secara langsung apabila bersambung. Admin boleh mengemas kini perlawanan berbeza serentak. Isi kedua-dua skor dan tekan Sahkan Keputusan. Keputusan yang disahkan dikunci; tekan ikon Edit untuk membetulkannya, kemudian Sahkan Semula. Tunggu status Berjaya disimpan sebelum menutup halaman.</p>
-        <p>Jika perlawanan sama telah diubah oleh admin lain, simpanan berdasarkan skor lama akan dihentikan untuk semakan. Draf yang masih ditaip kekal apabila perlawanan lain dikemas kini. Guna Data Terkini membuang draf pada peranti ini sahaja. Tetapan dan senarai pasukan dihantar melalui Jana Jadual; perubahan itu menggantikan jadual sedia ada selepas pengesahan. Semua admin perlu menggunakan versi TOURNAMENT 3.1 yang sama.</p>
+        <p>Jika perlawanan sama telah diubah oleh admin lain, simpanan berdasarkan skor lama akan dihentikan untuk semakan. Draf yang masih ditaip kekal apabila perlawanan lain dikemas kini. Guna Data Terkini membuang draf pada peranti ini sahaja. Tetapan dan senarai pasukan dihantar melalui Jana Jadual; perubahan itu menggantikan jadual sedia ada selepas pengesahan. Semua admin perlu menggunakan versi TOURNAMENT 3.2 yang sama.</p>
         <p>Tie-breaker: pilih Standard Head-to-head dahulu, Standard Perbezaan gol dahulu atau Custom. Simpan Peraturan mengekalkan jadual. Pilihan disegerakkan kepada semua admin dan Live, lalu dikunci apabila keputusan pertama disahkan. Mata keseluruhan sentiasa pertama dan cabutan undi sentiasa terakhir. Custom menyusun tiga blok; Semak susunan penuh menunjukkan semua tujuh kriteria.</p>
+        <p>Laporan PDF tersedia dalam Keputusan Akhir selepas semua keputusan disahkan. Laporan merangkumi kumpulan, skor perlawanan, bracket dan ranking mengikut format kejohanan. Bahagian panjang disambung ke muka surat baharu. Tempat yang tidak ditentukan melalui perlawanan ditulis sebagai kedudukan bersama atau peringkat tersingkir. Logo disertakan apabila fail tersedia. Tekan Simpan PDF untuk memuat turun salinan yang boleh dibuka tanpa Internet atau login.</p>
       </details>
     </aside>
 
@@ -385,7 +388,7 @@
       </article>
     </section>
     <section id="resultsView" class="view-section">
-      <div class="results-toolbar"><p>Keputusan rasmi kejohanan</p><div><button id="resultsPhotoBtn" class="secondary-btn" type="button">Paparan Foto</button><button id="resultsDownloadBtn" class="primary-btn" type="button">Simpan Gambar PNG</button></div></div>
+      <div class="results-toolbar"><p>Keputusan rasmi kejohanan</p><div><button id="resultsPhotoBtn" class="secondary-btn" type="button">Paparan Foto</button><button id="resultsDownloadBtn" class="primary-btn" type="button">Simpan Gambar PNG</button><button id="resultsPDFBtn" class="primary-btn" type="button" disabled>Muat Turun Laporan PDF</button></div></div>
       <p id="resultsPending" class="results-pending" role="status"></p>
       <div id="finalResultsCard" class="final-results-card" hidden></div>
     </section>
@@ -393,6 +396,13 @@
   </main>
 
   <div id="toast" class="toast"></div>
+  <dialog id="pdfExportDialog" class="transfer-dialog pdf-export-dialog" aria-labelledby="pdfExportTitle">
+    <h2 id="pdfExportTitle">Laporan Kejohanan PDF</h2>
+    <p id="pdfReportSummary"></p>
+    <img id="pdfPagePreview" class="pdf-preview-image" alt="Pratonton muka surat laporan kejohanan" />
+    <div class="pdf-preview-pager"><button id="pdfPrevPageBtn" class="secondary-btn" type="button">Sebelumnya</button><span id="pdfPageCounter" role="status"></span><button id="pdfNextPageBtn" class="secondary-btn" type="button">Seterusnya</button></div>
+    <div class="results-export-actions"><a id="pdfDownloadLink" class="primary-btn" download>Simpan PDF</a><a id="pdfOpenLink" class="secondary-btn" target="_blank" rel="noopener">Buka PDF</a><button id="pdfCloseBtn" class="secondary-btn" type="button">Tutup</button></div>
+  </dialog>
   <dialog id="resultsExportDialog" class="transfer-dialog" aria-labelledby="resultsExportTitle">
     <h2 id="resultsExportTitle">Gambar Keputusan Kejohanan</h2>
     <p>Gambar sedia untuk disimpan atau dikongsi. Pada telefon, anda juga boleh tekan lama pada gambar untuk menyimpannya.</p>
@@ -724,7 +734,7 @@
       else if (hydrated) {
         status = syncIssue ? "conflict" : "saved";
         label = syncIssue ? "PERLU SEMAKAN" : userRole === "admin" ? "TERKINI · ADMIN" : "TERKINI · LIVE";
-        message = syncIssue || (lastSaved ? `Berjaya disimpan pada ${lastSaved}. Semua admin dan penonton menerima kemas kini secara langsung.` : "Data terkini diterima. Kemas kini daripada admin lain akan dipaparkan secara automatik. TOURNAMENT 3.1");
+        message = syncIssue || (lastSaved ? `Berjaya disimpan pada ${lastSaved}. Semua admin dan penonton menerima kemas kini secara langsung.` : "Data terkini diterima. Kemas kini daripada admin lain akan dipaparkan secara automatik. TOURNAMENT 3.2");
         if (!syncIssue && userRole === "admin" && (setupDirty || scoreDrafts.size || tieRuleDraft)) {
           status = "waiting"; label = "DRAF BELUM DISIMPAN";
           message = scoreDrafts.size ? "Ada keputusan yang sedang disunting pada peranti ini. Isi kedua-dua skor dan tekan Sahkan Keputusan atau Sahkan Semula; tunggu pengesahan server." : "Tetapan atau senarai pasukan pada peranti ini belum disimpan. Gunakan Jana Jadual untuk menghantar perubahan selepas menyemak kesannya pada jadual dan skor.";
@@ -737,7 +747,7 @@
       $("syncPanel").dataset.issue = String(!!syncIssue || !!syncError);
       $("retrySyncBtn").hidden = saving || !(syncError || (!hasConnection() && userRole));
       $("discardDraftsBtn").hidden = userRole !== "admin" || saving || !(syncIssue || setupDirty || scoreDrafts.size || tieRuleDraft);
-      updateSyncControls();
+      updateSyncControls(); refreshPDFExport();
     };
     const canEditTournament = () => {
       if (userRole === "admin" && hydrated && hasConnection() && !saving && !syncError) return true;
@@ -774,7 +784,7 @@
     const acceptServerData = raw => {
       const meta = readSyncMeta(raw);
       if (meta.protocol > SYNC_PROTOCOL || (serverMeta.protocol === SYNC_PROTOCOL && meta.protocol < SYNC_PROTOCOL)) {
-        syncError = "Versi data telah berubah. Pastikan semua admin menggunakan versi TOURNAMENT 3.1 yang sama, kemudian muat semula halaman.";
+        syncError = "Versi data telah berubah. Pastikan semua admin menggunakan versi TOURNAMENT 3.2 yang sama, kemudian muat semula halaman.";
         hydrated = false; updateSyncStatus(); return false;
       }
       if (meta.revision < serverMeta.revision) return true;
@@ -2207,6 +2217,7 @@
     $("resultsExportClose").addEventListener("click", closeResultsExport);
     $("resultsExportDialog").addEventListener("cancel", event => { event.preventDefault(); closeResultsExport(); });
     const renderFinalResults = () => {
+      refreshPDFExport();
       const ranking = getFinalRanking(), complete = ranking.complete;
       if (resultsExportSignature && resultsExportSignature !== canonical({ title: state.title, ranking })) closeResultsExport();
       $("finalResultsCard").hidden = !complete;
@@ -2310,6 +2321,307 @@
       finally { button.disabled = !getFinalRanking().complete; }
     };
     $("resultsDownloadBtn").addEventListener("click", downloadFinalResults);
+
+
+    // Offline report: native canvas pages embedded as JPEG image XObjects in a PDF 1.4 file.
+    // No Firebase writes, external conversion service, or additional browser library is used.
+    const REPORT_W = 2400, REPORT_H = 1698, REPORT_PAD = 80, REPORT_FONT = 'Arial, "DejaVu Sans", sans-serif';
+    let pdfExportBusy = false, pdfExportURL = null, pdfExportSignature = null, pdfPreviewPages = [], pdfPreviewIndex = 0;
+    const reportSignature = tournament => canonical(readTournament(tournament));
+    const closePDFExport = () => {
+      $("pdfExportDialog").close();
+      if (pdfExportURL) URL.revokeObjectURL(pdfExportURL);
+      pdfExportURL = null; pdfExportSignature = null; pdfPreviewPages = [];
+      $("pdfPagePreview").removeAttribute?.("src");
+    };
+    const refreshPDFExport = () => {
+      const official = serverState;
+      $("resultsPDFBtn").disabled = pdfExportBusy || saving || !hydrated || !hasConnection() || !official || !getFinalRanking(official).complete;
+      if (pdfExportSignature && (!official || pdfExportSignature !== reportSignature(official))) closePDFExport();
+    };
+    const getReportRanking = tournament => {
+      const final = getFinalRanking(tournament);
+      if (!final.complete) throw new Error(final.reason);
+      if (tournament.format === "league") return computeStandings(tournament.groups[0], tournament).map(row => ({ rank: row.rank, teams: [row.team], note: "Kedudukan liga" }));
+      const placements = copy(final.placements), used = new Set(placements.flatMap(place => place.teams));
+      const relevant = tournament.bracket.filter(round => roundStage(round) === (tournament.eliminationMode === "double" ? "losers" : "winners")).slice().reverse();
+      relevant.forEach(round => {
+        const teams = [...new Set(round.matches.filter(match => !match.inactive && realTeam(match.home) && realTeam(match.away)).map(getKnockoutLoser))].filter(team => realTeam(team) && !used.has(team));
+        if (teams.length) { placements.push({ rank: used.size + 1, teams, note: `Tersingkir: ${round.name}` }); teams.forEach(team => used.add(team)); }
+      });
+      const entrants = new Set(bracketEntries(tournament.bracket).flatMap(({ match }) => [match.home, match.away]).filter(realTeam));
+      tournament.groups.forEach(group => {
+        computeStandings(group, tournament).forEach(row => {
+          if (used.has(row.team) || entrants.has(row.team)) return;
+          placements.push({ rank: null, teams: [row.team], note: `Peringkat kumpulan · ${group.name} · Kedudukan ${row.rank}` }); used.add(row.team);
+        });
+      });
+      const roster = [...new Set([...(tournament.groups.flatMap(group => group.teams)), ...entrants, ...tournament.teamsText.split(/\r?\n/).map(team => team.trim()).filter(Boolean)])];
+      const remaining = roster.filter(team => realTeam(team) && !used.has(team));
+      if (remaining.length) placements.push({ rank: null, teams: remaining, note: "Tiada penentuan kedudukan keseluruhan" });
+      return placements;
+    };
+    const reportWrap = (ctx, value, width, size = 26, weight = 500) => {
+      ctx.font = `${weight} ${size}px ${REPORT_FONT}`;
+      const lines = []; let line = "";
+      for (const word of String(value ?? "").split(/\s+/).filter(Boolean)) {
+        if (ctx.measureText(word).width > width) {
+          if (line) { lines.push(line); line = ""; }
+          let part = "";
+          for (const char of word) { if (part && ctx.measureText(part + char).width > width) { lines.push(part); part = ""; } part += char; }
+          line = part;
+        } else if (line && ctx.measureText(line + " " + word).width > width) { lines.push(line); line = word; }
+        else line += (line ? " " : "") + word;
+      }
+      if (line) lines.push(line);
+      return lines.length ? lines : [""];
+    };
+    const makeReportPlan = (tournament, ctx) => {
+      if (!getFinalRanking(tournament).complete) throw new Error("Lengkapkan dan sahkan semua keputusan sebelum menjana laporan PDF.");
+      const width = REPORT_W - REPORT_PAD * 2, titleLines = reportWrap(ctx, tournament.title, width - 380, 44, 800);
+      const top = 180 + titleLines.length * 52, bottom = REPORT_H - 190, height = bottom - top;
+      if (height < 650) throw new Error("Nama kejohanan terlalu panjang untuk laporan PDF. Pendekkan nama dan cuba semula.");
+      const plan = { titleLines, top, bottom, height, pages: [], ranking: getReportRanking(tournament), generatedAt: new Date().toLocaleString("ms-MY") };
+      const cardWidth = (width - 28) / 2, groupHeight = height - 56;
+      const packCards = cards => {
+        let page = null, used = [0, 0];
+        cards.forEach(card => {
+          const fits = [0, 1].filter(col => used[col] + card.height <= groupHeight);
+          if (!page || !fits.length) { page = { kind: "groups", title: "PERINGKAT KUMPULAN", cards: [] }; plan.pages.push(page); used = [0, 0]; }
+          const eligible = [0, 1].filter(col => used[col] + card.height <= groupHeight), col = eligible.sort((a, b) => used[a] - used[b])[0];
+          page.cards.push({ ...card, x: REPORT_PAD + col * (cardWidth + 28), y: top + used[col], width: cardWidth }); used[col] += card.height + 24;
+        });
+      };
+      const groupCards = [];
+      tournament.groups.filter(group => group.teams.length).forEach(group => {
+        const headings = reportWrap(ctx, group.name, cardWidth - 40, 30, 800), base = 20 + headings.length * 36;
+        let card = null;
+        const start = () => { card = { group: group.name, headings, height: base + 8, items: [] }; groupCards.push(card); };
+        const add = (item, section) => {
+          const headerHeight = 34;
+          if (!card || card.height + item.height + (card.section === section ? 0 : headerHeight) > groupHeight - 8) { start(); }
+          if (card.section !== section) { card.items.push({ kind: section === "table" ? "columns" : "match-heading", height: headerHeight }); card.height += headerHeight; card.section = section; }
+          if (item.height > groupHeight - base - headerHeight - 20) throw new Error("Nama pasukan terlalu panjang untuk laporan PDF. Pendekkan nama dan cuba semula.");
+          card.items.push(item); card.height += item.height;
+        };
+        computeStandings(group, tournament).forEach(row => {
+          const lines = reportWrap(ctx, row.team, cardWidth - 40 - 596, 26, 700);
+          add({ kind: "standing", row, lines, height: Math.max(32, lines.length * 28 + 6) }, "table");
+        });
+        group.matches.forEach((match, index) => {
+          const home = reportWrap(ctx, match.home, (cardWidth - 190) / 2, 24), away = reportWrap(ctx, match.away, (cardWidth - 190) / 2, 24);
+          add({ kind: "group-match", match, number: index + 1, home, away, height: Math.max(28, Math.max(home.length, away.length) * 26 + 2) }, "matches");
+        });
+      });
+      packCards(groupCards);
+      const lanes = [
+        { stages: tournament.eliminationMode === "double" ? ["winners"] : ["winners", "third_place"], title: tournament.eliminationMode === "double" ? "KALAH MATI · BRACKET ATAS" : "PERINGKAT KALAH MATI" },
+        { stages: ["losers"], title: "KALAH MATI · BRACKET BAWAH" },
+        { stages: ["grand_final", "reset_final"], title: "PENENTUAN JUARA" },
+        { stages: tournament.eliminationMode === "double" ? ["third_place"] : [], title: "PENENTUAN TEMPAT KETIGA / KEEMPAT" }
+      ];
+      const codes = new Map(bracketEntries(tournament.bracket).map(({ match, r, m }) => [match.id, match.code || `R${r + 1}.${m + 1}`]));
+      lanes.forEach(lane => {
+        const rounds = tournament.bracket.map((round, r) => ({ round, r })).filter(({ round }) => lane.stages.includes(roundStage(round)));
+        for (let start = 0; start < rounds.length; start += 4) {
+          const selected = rounds.slice(start, start + 4), colWidth = (width - (selected.length - 1) * 52) / selected.length;
+          const columns = selected.map(({ round, r }) => {
+            const titles = reportWrap(ctx, round.name, colWidth - 12, 28, 800), headingHeight = titles.length * 34 + 16, chunks = [[]]; let used = 0;
+            round.matches.forEach((match, m) => {
+              const home = reportWrap(ctx, match.home, colWidth - 118, 27, 700), away = reportWrap(ctx, match.away, colWidth - 118, 27, 700);
+              const source = getMatchSources(tournament.bracket, r, m).filter(Boolean).map(ref => `${ref.outcome === "loser" ? "Kalah" : "Menang"} ${codes.get(ref.matchId) || ref.matchId}`).join(" · ");
+              const sourceLines = source ? reportWrap(ctx, source, colWidth - 30, 21) : [];
+              const hHeight = Math.max(42, home.length * 31 + 10), aHeight = Math.max(42, away.length * 31 + 10);
+              const note = match.inactive ? "Tidak diperlukan" : match.home === "BYE" || match.away === "BYE" ? "BYE · Mara tanpa perlawanan" : Number(match.homeScore) === Number(match.awayScore) ? `Penalti ${match.homePenalty} : ${match.awayPenalty}` : "";
+              const item = { match, r, m, code: codes.get(match.id), home, away, hHeight, aHeight, sourceLines, note, height: 34 + hHeight + aHeight + sourceLines.length * 24 + (note ? 30 : 8) };
+              if (item.height + headingHeight > height) throw new Error("Nama pasukan terlalu panjang untuk carta PDF. Pendekkan nama dan cuba semula.");
+              if (used && used + item.height + 18 > height - headingHeight) { chunks.push([]); used = 0; }
+              chunks.at(-1).push(item); used += item.height + 18;
+            });
+            return { round, titles, headingHeight, chunks, width: colWidth };
+          });
+          for (let band = 0; band < Math.max(...columns.map(col => col.chunks.length)); band++) {
+            const active = columns.map((col, c) => ({ ...col, matches: col.chunks[band] || [], x: REPORT_PAD + c * (colWidth + 52) })).filter(col => col.matches.length);
+            if (active.length) plan.pages.push({ kind: "bracket", title: lane.title + (band || start ? " · SAMBUNGAN" : ""), columns: active });
+          }
+        }
+      });
+      const podium = getFinalRanking(tournament).placements.filter(place => place.rank <= 3).map(place => ({ ...place, lines: place.teams.flatMap(team => reportWrap(ctx, team, (width - 64) / 3 - 64, place.rank === 1 ? 42 : 36, 800)) }));
+      const podiumHeight = Math.max(260, ...podium.map(place => 145 + place.lines.length * 48));
+      if (podiumHeight > height - 60) throw new Error("Nama pasukan terlalu panjang untuk podium laporan PDF.");
+      let rankPage = { kind: "ranking", title: "KEPUTUSAN AKHIR KEJOHANAN", podium, podiumHeight, rows: [] }; plan.pages.push(rankPage);
+      let column = 0, y = top + podiumHeight + 70;
+      plan.ranking.forEach(place => place.teams.forEach(team => {
+        const lines = reportWrap(ctx, team, cardWidth - 155, 30, 700), note = place.note || (place.teams.length > 1 ? "Kedudukan bersama" : placementLabel(place));
+        const notes = reportWrap(ctx, note, cardWidth - 155, 23), row = { ...place, team, lines, notes, height: Math.max(66, lines.length * 34 + notes.length * 27 + 18) };
+        if (row.height > height - 60) throw new Error("Nama pasukan terlalu panjang untuk senarai PDF.");
+        if (y + row.height > bottom - 58) {
+          if (column === 0) { column = 1; y = rankPage.podium ? top + podiumHeight + 70 : top + 44; }
+          else { rankPage = { kind: "ranking", title: "RANKING AKHIR · SAMBUNGAN", rows: [] }; plan.pages.push(rankPage); column = 0; y = top + 44; }
+        }
+        // A very tall podium may leave too little room: continue the list on a fresh page.
+        if (y + row.height > bottom - 58) { rankPage = { kind: "ranking", title: "RANKING AKHIR · SAMBUNGAN", rows: [] }; plan.pages.push(rankPage); column = 0; y = top + 44; }
+        rankPage.rows.push({ ...row, x: REPORT_PAD + column * (cardWidth + 28), y, width: cardWidth }); y += row.height + 8;
+      }));
+      if (plan.pages.length > 200) throw new Error("Laporan terlalu besar untuk dijana pada peranti ini.");
+      return plan;
+    };
+    const drawReportPage = (tournament, plan, pageIndex, assets, canvas) => {
+      canvas.width = REPORT_W; canvas.height = REPORT_H;
+      const ctx = canvas.getContext("2d"), page = plan.pages[pageIndex], width = REPORT_W - REPORT_PAD * 2;
+      const text = (value, x, y, size = 26, color = "#f5f7fc", weight = 500, align = "left") => { ctx.font = `${weight} ${size}px ${REPORT_FONT}`; ctx.fillStyle = color; ctx.textAlign = align; ctx.fillText(String(value), x, y); };
+      const lines = (values, x, y, size = 26, color, weight, align = "left", lineHeight = size + 5) => values.forEach((value, i) => text(value, x, y + i * lineHeight, size, color, weight, align));
+      const box = (x, y, w, h, fill = "#12243a", stroke = "#30435c", radius = 18) => { ctx.beginPath(); ctx.roundRect(x, y, w, h, radius); ctx.fillStyle = fill; ctx.fill(); ctx.strokeStyle = stroke; ctx.lineWidth = 2; ctx.stroke(); };
+      const image = (img, x, y, w, h) => { if (!img) return; const scale = Math.min(w / img.naturalWidth, h / img.naturalHeight), iw = img.naturalWidth * scale, ih = img.naturalHeight * scale; ctx.drawImage(img, x + (w - iw) / 2, y + (h - ih) / 2, iw, ih); };
+      const gradient = ctx.createLinearGradient(0, 0, REPORT_W, REPORT_H); gradient.addColorStop(0, "#17283e"); gradient.addColorStop(.6, "#081322"); gradient.addColorStop(1, "#152235"); ctx.fillStyle = gradient; ctx.fillRect(0, 0, REPORT_W, REPORT_H);
+      ctx.strokeStyle = "#b89651"; ctx.lineWidth = 2; ctx.strokeRect(26, 26, REPORT_W - 52, REPORT_H - 52);
+      image(assets.logo, REPORT_PAD, 58, 270, 108);
+      if (!assets.logo) text("MIDNIGHT GARAGE", REPORT_PAD, 110, 28, "#e7c678", 800);
+      text("LAPORAN RASMI KEJOHANAN", REPORT_W - REPORT_PAD, 75, 23, "#c4a563", 700, "right");
+      lines(plan.titleLines, REPORT_PAD + 355, 128, 44, "#ffffff", 800, "left", 52);
+      text(page.title, REPORT_PAD, plan.top - 28, 30, "#69e4b0", 800);
+      text(formatLabel(tournament).toUpperCase(), REPORT_W - REPORT_PAD, plan.top - 28, 24, "#a7bad3", 600, "right");
+      ctx.strokeStyle = "#34465c"; ctx.beginPath(); ctx.moveTo(REPORT_PAD, plan.bottom + 20); ctx.lineTo(REPORT_W - REPORT_PAD, plan.bottom + 20); ctx.stroke();
+      image(assets.sponsor, 420, REPORT_H - 145, REPORT_W - 840, 90);
+      text(`Dijana ${plan.generatedAt}`, REPORT_PAD, REPORT_H - 78, 21, "#9caec6");
+      text(`${pageIndex + 1} / ${plan.pages.length}`, REPORT_W - REPORT_PAD, REPORT_H - 78, 24, "#d9bf83", 700, "right");
+      text("MIDNIGHT GARAGE TOURNAMENT", REPORT_W / 2, REPORT_H - 42, 19, "#91a4be", 600, "center");
+      if (page.kind === "groups") page.cards.forEach(card => {
+        box(card.x, card.y, card.width, card.height); lines(card.headings, card.x + 20, card.y + 37, 30, "#ffffff", 800, "left", 36);
+        let y = card.y + 20 + card.headings.length * 36;
+        const teamWidth = card.width - 40 - 596;
+        const offsets = [0, 48, 48 + teamWidth, 104 + teamWidth, 160 + teamWidth, 216 + teamWidth, 272 + teamWidth, 336 + teamWidth, 400 + teamWidth, 468 + teamWidth];
+        card.items.forEach(item => {
+          if (item.kind === "columns") {
+            ctx.fillStyle = "#1d3047"; ctx.fillRect(card.x + 12, y, card.width - 24, item.height - 3);
+            ["#", "PASUKAN", "P", "M", "S", "K", "JG", "GB", "PG", "MATA"].forEach((name, i) => text(name, card.x + 22 + offsets[i] + (i > 1 ? 22 : 0), y + 26, 21, "#a7bdd7", 700, i > 1 ? "center" : "left"));
+          } else if (item.kind === "match-heading") text("KEPUTUSAN PERLAWANAN", card.x + 22, y + 27, 22, "#67dfac", 800);
+          else if (item.kind === "standing") {
+            const row = item.row;
+            if (tournament.format === "group_knockout" && row.rank <= tournament.qualifyCount) { ctx.fillStyle = "rgba(66,211,146,.09)"; ctx.fillRect(card.x + 12, y, card.width - 24, item.height); }
+            text(row.tieKey ? `${row.rank}=` : row.rank, card.x + 22, y + 27, 24, "#dce7f6", 700);
+            lines(item.lines, card.x + 70, y + 27, 26, "#ffffff", 700, "left", 28);
+            [row.p, row.w, row.d, row.l, row.gf, row.ga, row.gd > 0 ? `+${row.gd}` : row.gd, row.pts].forEach((value, i) => text(value, card.x + 22 + offsets[i + 2] + 22, y + 27, 24, i === 7 ? "#74e9b5" : "#dce7f6", i === 7 ? 800 : 500, "center"));
+          } else {
+            const score = getMatchScores(item.match), middle = card.x + card.width / 2;
+            text(String(item.number).padStart(2, "0"), card.x + 21, y + 23, 18, "#728aa8");
+            lines(item.home, card.x + 62, y + 23, 24, "#dce7f6", 500, "left", 26);
+            text(`${score[0]} : ${score[1]}`, middle, y + 23, 25, "#ffffff", 800, "center");
+            lines(item.away, middle + 78, y + 23, 24, "#dce7f6", 500, "left", 26);
+          }
+          y += item.height;
+        });
+      });
+      if (page.kind === "groups") text("Tie-breaker: Mata keseluruhan > " + getTieRules(tournament).tieBreakOrder.map(key => ({ h2h: "Head-to-head (Mata, PG, JG)", gd: "PG keseluruhan", gf: "JG keseluruhan" })[key]).join(" > ") + " > Cabutan undi", REPORT_PAD, plan.bottom - 8, 22, "#9bafc8");
+      if (page.kind === "bracket") {
+        const positions = new Map();
+        page.columns.forEach(col => {
+          lines(col.titles, col.x + col.width / 2, plan.top + 27, 28, "#72e5b4", 800, "center", 34);
+          const available = plan.height - col.headingHeight, sum = col.matches.reduce((a, item) => a + item.height, 0), space = (available - sum) / col.matches.length;
+          let y = plan.top + col.headingHeight + space / 2;
+          col.matches.forEach(item => { positions.set(item.match.id, { ...item, x: col.x, y, width: col.width }); y += item.height + space; });
+        });
+        ctx.strokeStyle = "#536c8e"; ctx.lineWidth = 3;
+        positions.forEach(target => getMatchSources(tournament.bracket, target.r, target.m).filter(Boolean).forEach(ref => {
+          const source = positions.get(ref.matchId); if (!source || source.x >= target.x || ref.outcome === "loser") return;
+          const x1 = source.x + source.width, x2 = target.x, middle = (x1 + x2) / 2, y1 = source.y + source.height / 2, y2 = target.y + target.height / 2;
+          ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(middle, y1); ctx.lineTo(middle, y2); ctx.lineTo(x2, y2); ctx.stroke();
+        }));
+        positions.forEach(item => {
+          const m = item.match, winner = getKnockoutWinner(m), scores = getMatchScores(m);
+          box(item.x, item.y, item.width, item.height, m.inactive ? "#111e2f" : "#15263b", "#3a4c64");
+          text(item.code, item.x + 16, item.y + 25, 20, "#91acca", 700);
+          let y = item.y + 34;
+          for (const [team, values, h, score] of [[m.home, item.home, item.hHeight, scores?.[0]], [m.away, item.away, item.aHeight, scores?.[1]]]) {
+            if (!m.inactive && team === winner && realTeam(team)) { ctx.fillStyle = "rgba(66,211,146,.14)"; ctx.fillRect(item.x + 2, y, item.width - 4, h); }
+            lines(values, item.x + 16, y + 30, 27, team === winner ? "#c6f7df" : "#edf3ff", 700, "left", 31);
+            text(m.inactive || !realTeam(team) || score === undefined ? "-" : score, item.x + item.width - 22, y + 30, 31, "#ffffff", 800, "right"); y += h;
+          }
+          lines(item.sourceLines, item.x + 16, y + 18, 21, "#9eb4cf", 500, "left", 24); y += item.sourceLines.length * 24;
+          if (item.note) text(item.note, item.x + 16, y + 22, 22, m.inactive ? "#9aabc1" : "#8bc7ff", 600);
+        });
+      }
+      if (page.kind === "ranking") {
+        if (page.podium) {
+          [2, 1, 3].forEach((rank, col) => {
+            const place = page.podium.find(item => item.rank === rank); if (!place) return;
+            const w = (width - 64) / 3, x = REPORT_PAD + col * (w + 32), y = plan.top + (rank === 1 ? 0 : 22), h = page.podiumHeight - (rank === 1 ? 0 : 22), color = rank === 1 ? "#e8c674" : rank === 2 ? "#cbd8eb" : "#d9a378";
+            box(x, y, w, h, rank === 1 ? "#29312f" : "#15253a", rank === 1 ? "#c7a358" : "#43546c", 24);
+            text(String(rank).padStart(2, "0"), x + 32, y + 65, 53, color, 800);
+            text(placementLabel(place).toUpperCase(), x + 112, y + 58, 25, color, 800);
+            lines(place.lines, x + 32, y + 126, rank === 1 ? 42 : 36, "#ffffff", 800, "left", 48);
+          });
+          text("KEDUDUKAN SEMUA PASUKAN", REPORT_PAD, plan.top + page.podiumHeight + 46, 26, "#b7c9df", 800);
+        } else text("KEDUDUKAN SEMUA PASUKAN", REPORT_PAD, plan.top + 26, 26, "#b7c9df", 800);
+        page.rows.forEach((row, index) => {
+          box(row.x, row.y, row.width, row.height, index % 2 ? "#15253a" : "#112033", "#2c4059", 10);
+          text(row.rank === null ? "-" : row.teams.length > 1 ? `${row.rank}=` : String(row.rank).padStart(2, "0"), row.x + 20, row.y + 39, 32, row.rank === 1 ? "#e8c674" : "#9cb7d7", 800);
+          lines(row.lines, row.x + 115, row.y + 35, 30, "#ffffff", 700, "left", 34);
+          lines(row.notes, row.x + 115, row.y + 35 + row.lines.length * 34, 23, "#9fb4ce", 500, "left", 26);
+        });
+        text("Kedudukan bersama mengikut peringkat tersingkir. Pasukan tidak layak kumpulan tidak dibandingkan antara kumpulan.", REPORT_PAD, plan.bottom - 8, 22, "#9bafc8");
+      }
+      return canvas;
+    };
+    const buildImagePDF = (pages, title) => {
+      if (!pages.length) throw new Error("PDF_EMPTY");
+      const encoder = new TextEncoder(), bytes = text => encoder.encode(text), chunks = [], offsets = [0]; let size = 0;
+      const push = chunk => { const data = typeof chunk === "string" ? bytes(chunk) : chunk; chunks.push(data); size += data.length; };
+      const object = (id, pieces) => { offsets[id] = size; push(`${id} 0 obj\n`); pieces.forEach(push); push("\nendobj\n"); };
+      const infoID = 3 + pages.length * 3, count = infoID + 1;
+      push("%PDF-1.4\n%\u00e2\u00e3\u00cf\u00d3\n");
+      object(1, ["<< /Type /Catalog /Pages 2 0 R >>"]);
+      object(2, [`<< /Type /Pages /Count ${pages.length} /Kids [${pages.map((_, i) => `${3 + i * 3} 0 R`).join(" ")}] >>`]);
+      pages.forEach((page, i) => {
+        const id = 3 + i * 3, content = "q\n841.89 0 0 595.28 0 0 cm\n/Im0 Do\nQ\n", encoded = bytes(content);
+        object(id, [`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 841.89 595.28] /Resources << /XObject << /Im0 ${id + 2} 0 R >> >> /Contents ${id + 1} 0 R >>`]);
+        object(id + 1, [`<< /Length ${encoded.length} >>\nstream\n`, encoded, "endstream"]);
+        object(id + 2, [`<< /Type /XObject /Subtype /Image /Width ${REPORT_W} /Height ${REPORT_H} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${page.jpeg.length} >>\nstream\n`, page.jpeg, "\nendstream"]);
+      });
+      const utf16 = "feff" + Array.from(String(title), char => Array.from({ length: char.length }, (_, i) => char.charCodeAt(i).toString(16).padStart(4, "0")).join("")).join("");
+      object(infoID, [`<< /Title <${utf16}> /Producer (Midnight Garage Tournament) >>`]);
+      const xref = size; push(`xref\n0 ${count}\n0000000000 65535 f \n`);
+      for (let i = 1; i < count; i++) push(`${String(offsets[i]).padStart(10, "0")} 00000 n \n`);
+      push(`trailer\n<< /Size ${count} /Root 1 0 R /Info ${infoID} 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
+      return new Blob(chunks, { type: "application/pdf" });
+    };
+    const showPDFPreviewPage = () => {
+      if (!pdfPreviewPages.length) return;
+      $("pdfPagePreview").src = pdfPreviewPages[pdfPreviewIndex];
+      $("pdfPageCounter").textContent = `Muka surat ${pdfPreviewIndex + 1} daripada ${pdfPreviewPages.length}`;
+      $("pdfPrevPageBtn").disabled = pdfPreviewIndex === 0; $("pdfNextPageBtn").disabled = pdfPreviewIndex === pdfPreviewPages.length - 1;
+    };
+    const downloadTournamentPDF = async () => {
+      if (pdfExportBusy) return;
+      if (saving || !hydrated || !hasConnection() || !serverState || !getFinalRanking(serverState).complete) return showToast("Sambung ke Internet dan pastikan semua keputusan disahkan sebelum menjana laporan PDF.");
+      const snapshot = copy(serverState), signature = reportSignature(snapshot), button = $("resultsPDFBtn");
+      pdfExportBusy = true; button.disabled = true; button.textContent = "Menjana PDF…";
+      try {
+        if (document.fonts?.ready) await document.fonts.ready;
+        const [logo, sponsor] = await Promise.all([loadBrandImage("logo.png"), loadBrandImage(SPONSOR_LOGO)]), canvas = document.createElement("canvas"), ctx = canvas.getContext("2d"), plan = makeReportPlan(snapshot, ctx), images = [];
+        for (let i = 0; i < plan.pages.length; i++) {
+          if (!serverState || signature !== reportSignature(serverState)) throw new Error("Keputusan berubah semasa PDF dijana. Jana semula laporan terkini.");
+          button.textContent = `Menjana PDF ${i + 1}/${plan.pages.length}…`;
+          drawReportPage(snapshot, plan, i, { logo, sponsor }, canvas);
+          const preview = canvas.toDataURL("image/jpeg", .95), binary = atob(preview.split(",")[1]), jpeg = Uint8Array.from(binary, char => char.charCodeAt(0)); images.push({ preview, jpeg });
+          if (typeof requestAnimationFrame === "function") await new Promise(resolve => requestAnimationFrame(resolve));
+        }
+        if (!serverState || signature !== reportSignature(serverState)) throw new Error("Keputusan berubah semasa PDF dijana. Jana semula laporan terkini.");
+        const blob = buildImagePDF(images, snapshot.title); canvas.width = 1; canvas.height = 1;
+        closePDFExport(); pdfExportURL = URL.createObjectURL(blob); pdfExportSignature = signature; pdfPreviewPages = images.map(item => item.preview); pdfPreviewIndex = 0;
+        const filename = `Laporan_${snapshot.title.replace(/[^\p{L}\p{N} _-]/gu, "").slice(0, 90) || "Tournament"}.pdf`;
+        $("pdfDownloadLink").href = pdfExportURL; $("pdfDownloadLink").download = filename; $("pdfOpenLink").href = pdfExportURL;
+        $("pdfReportSummary").textContent = `${plan.pages.length} muka surat · Peringkat kumpulan, kalah mati dan ranking mengikut format kejohanan. Laporan menggunakan keputusan disahkan; draf tidak disertakan. Fail yang disimpan boleh dibuka tanpa Internet.`;
+        showPDFPreviewPage(); $("pdfExportDialog").showModal();
+        showToast("Laporan PDF sedia untuk disimpan.");
+      } catch (error) { showToast(error.message && !/SecurityError|tainted|PDF_/.test(error.message) ? error.message : "PDF belum dapat dijana. Cuba semula selepas logo dan data selesai dimuatkan."); }
+      finally { pdfExportBusy = false; button.textContent = "Muat Turun Laporan PDF"; refreshPDFExport(); }
+    };
+    $("resultsPDFBtn").addEventListener("click", downloadTournamentPDF);
+    $("pdfCloseBtn").addEventListener("click", closePDFExport);
+    $("pdfExportDialog").addEventListener("cancel", event => { event.preventDefault(); closePDFExport(); });
+    $("pdfPrevPageBtn").addEventListener("click", () => { if (pdfPreviewIndex > 0) { pdfPreviewIndex--; showPDFPreviewPage(); } });
+    $("pdfNextPageBtn").addEventListener("click", () => { if (pdfPreviewIndex + 1 < pdfPreviewPages.length) { pdfPreviewIndex++; showPDFPreviewPage(); } });
 
 
     const renderAll = () => {
