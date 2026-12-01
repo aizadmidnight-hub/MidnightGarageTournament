@@ -45,8 +45,16 @@
     .sync-panel button { margin: 8px 6px 0 0; padding: 8px 12px; }
     .sync-panel[data-issue="true"] { border-color: rgba(255,189,74,.5); }
     input[data-draft="true"] { border-color: var(--warning); }
-    .sponsor-box { padding: 8px 14px; border-radius: 14px; border: 1px solid var(--line); background: rgba(7,17,31,.6); }
-    .sponsor-logo { max-width: 220px; max-height: 68px; object-fit: contain; display: block; }
+    .page-sponsor-footer { margin: 24px 0 8px; padding: 22px 18px; border-top: 1px solid var(--line); }
+    .sponsor-logos { display: flex; justify-content: center; align-items: center; width: 100%; max-width: 900px; margin: 0 auto; }
+    .sponsor-item { width: 100%; min-width: 0; }
+    .sponsor-logos .sponsor-logo { display: block; width: 100%; height: auto; max-height: 180px; object-fit: contain; margin: 0 auto; max-width: 100%; }
+    .sponsor-logos[hidden], .page-sponsor-footer[hidden], .sponsor-item[hidden], .results-brand img[hidden] { display: none !important; }
+    .sponsor-help { margin-top: 14px; color: var(--muted); font-size: 13px; line-height: 1.7; }
+    .sponsor-help summary { cursor: pointer; color: var(--text); }
+    .sponsor-help code { color: #b9f4db; overflow-wrap: anywhere; }
+    .results-footer .sponsor-logos { margin: 18px auto; }
+    @media(max-width:600px) { .sponsor-logos .sponsor-logo { max-height: 140px; }.page-sponsor-footer { padding: 18px 0; } }
     .nav-tabs { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
     .nav-btn { padding: 11px 18px; border-radius: 12px; border: 1px solid var(--line); background: rgba(255,255,255,.05); color: var(--muted); font-weight: 800; }
     .nav-btn.active { background: rgba(66,211,146,.18); border-color: var(--accent); color: #eafff6; }
@@ -210,7 +218,6 @@
       </div>
       <div class="hero-right">
         <div class="status-pill" id="liveStatusPill" role="status" aria-live="polite" data-status="waiting">MENUNGGU SAMBUNGAN</div>
-        <div class="sponsor-box"><img src="sponsor.png" alt="Sponsor" class="sponsor-logo" onerror="this.parentElement.style.display='none'" /></div>
       </div>
     </header>
 
@@ -221,7 +228,7 @@
       <details>
         <summary>Info Penyegerakan Admin</summary>
         <p>Semua admin dan penonton menerima kemas kini secara langsung apabila bersambung. Admin boleh mengemas kini perlawanan berbeza serentak. Isi kedua-dua skor dan tekan Sahkan Keputusan. Keputusan yang disahkan dikunci; tekan ikon Edit untuk membetulkannya, kemudian Sahkan Semula. Tunggu status Berjaya disimpan sebelum menutup halaman.</p>
-        <p>Jika perlawanan sama telah diubah oleh admin lain, simpanan berdasarkan skor lama akan dihentikan untuk semakan. Draf yang masih ditaip kekal apabila perlawanan lain dikemas kini. Guna Data Terkini membuang draf pada peranti ini sahaja. Tetapan dan senarai pasukan dihantar melalui Jana Jadual; perubahan itu menggantikan jadual sedia ada selepas pengesahan. Semua admin perlu menggunakan versi TOURNAMENT 3.0.1 yang sama.</p>
+        <p>Jika perlawanan sama telah diubah oleh admin lain, simpanan berdasarkan skor lama akan dihentikan untuk semakan. Draf yang masih ditaip kekal apabila perlawanan lain dikemas kini. Guna Data Terkini membuang draf pada peranti ini sahaja. Tetapan dan senarai pasukan dihantar melalui Jana Jadual; perubahan itu menggantikan jadual sedia ada selepas pengesahan. Semua admin perlu menggunakan versi TOURNAMENT 3.0.3 yang sama.</p>
       </details>
     </aside>
 
@@ -239,6 +246,11 @@
 
     <!-- BAHAGIAN 1: TETAPAN ADMIN -->
     <section id="setupView" class="view-section active admin-only">
+      <details class="sponsor-help card" style="padding:16px 20px;margin:0 0 18px;">
+        <summary>Logo pada semua paparan</summary>
+        <p>Gabungkan semua logo dalam satu gambar PNG. Namakan fail itu <code>sponsor.png</code> dan muat naik ke folder yang sama dengan <code>index.html</code> di GitHub Tournament. Gunakan huruf kecil; gambar mestilah PNG sebenar. PNG melintang dengan latar telus disyorkan.</p>
+        <p>Gambar <code>sponsor.png</code> yang sama dipaparkan di bawah halaman kumpulan, kalah mati dan keputusan akhir, termasuk Admin, Live, Paparan Foto dan gambar PNG. Nisbah gambar dikekalkan. Jika fail tiada, ruang logo disembunyikan. Selepas muat naik dan penerbitan GitHub selesai, muat semula halaman pada semua peranti. Logo kekal selepas Reset Semua.</p>
+      </details>
       <div class="grid-2">
         <article class="card">
           <div class="card-head"><h2>Tetapan Kejohanan</h2></div>
@@ -370,6 +382,7 @@
       <p id="resultsPending" class="results-pending" role="status"></p>
       <div id="finalResultsCard" class="final-results-card" hidden></div>
     </section>
+    <footer id="pageSponsorFooter" class="page-sponsor-footer" hidden><div id="pageSponsorLogos" class="sponsor-logos" role="group" aria-label="Logo rakan kejohanan" hidden></div></footer>
   </main>
 
   <div id="toast" class="toast"></div>
@@ -511,6 +524,44 @@
     };
 
     const $ = id => document.getElementById(id);
+    // ONE SHARED PNG: combine all sponsor logos into sponsor.png next to index.html.
+    // The same static image is used on every page and PNG export; it is not stored in Firebase.
+    const SPONSOR_LOGO = "sponsor.png";
+    const brandImageRequests = new Map();
+    const loadBrandImage = src => {
+      if (!brandImageRequests.has(src)) brandImageRequests.set(src, new Promise(resolve => {
+        const img = document.createElement("img");
+        let finished = false;
+        const finish = value => { if (finished) return; finished = true; clearTimeout(timer); resolve(value); };
+        const timer = setTimeout(() => finish(null), 8000);
+        img.onload = () => finish(img.naturalWidth && img.naturalHeight ? img : null);
+        img.onerror = () => finish(null);
+        img.src = src;
+      }));
+      return brandImageRequests.get(src);
+    };
+    let sponsorImagesPromise = null;
+    const loadSponsorImages = () => {
+      if (!sponsorImagesPromise) sponsorImagesPromise = loadBrandImage(SPONSOR_LOGO).then(image => image ? [{ src: SPONSOR_LOGO, image }] : []);
+      return sponsorImagesPromise;
+    };
+    const updatePageSponsorVisibility = () => {
+      $("pageSponsorFooter").hidden = !$("pageSponsorLogos").children.length || ($("resultsView").classList.contains("active") && !$("finalResultsCard").hidden);
+    };
+    const renderSponsorLogos = strip => {
+      strip.hidden = true;
+      loadSponsorImages().then(items => {
+        strip.replaceChildren();
+        items.forEach(({ src }) => {
+          const item = document.createElement("div"), img = document.createElement("img");
+          item.className = "sponsor-item"; img.className = "sponsor-logo";
+          img.alt = ""; item.setAttribute("role", "img"); item.setAttribute("aria-label", "Logo rakan kejohanan");
+          img.onerror = () => { item.remove(); strip.hidden = !strip.children.length; updatePageSponsorVisibility(); };
+          img.src = src; item.appendChild(img); strip.appendChild(item);
+        });
+        strip.hidden = !items.length; updatePageSponsorVisibility();
+      });
+    };
     const esc = s => String(s || "").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
     const showToast = msg => { const t = $("toast"); t.textContent = msg; t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 2600); };
     const getTeamList = () => $("teamsTextarea").value.split(/\r?\n/).map(x => x.trim()).filter(Boolean);
@@ -637,7 +688,7 @@
       else if (hydrated) {
         status = syncIssue ? "conflict" : "saved";
         label = syncIssue ? "PERLU SEMAKAN" : userRole === "admin" ? "TERKINI · ADMIN" : "TERKINI · LIVE";
-        message = syncIssue || (lastSaved ? `Berjaya disimpan pada ${lastSaved}. Semua admin dan penonton menerima kemas kini secara langsung.` : "Data terkini diterima. Kemas kini daripada admin lain akan dipaparkan secara automatik. TOURNAMENT 3.0.1");
+        message = syncIssue || (lastSaved ? `Berjaya disimpan pada ${lastSaved}. Semua admin dan penonton menerima kemas kini secara langsung.` : "Data terkini diterima. Kemas kini daripada admin lain akan dipaparkan secara automatik. TOURNAMENT 3.0.3");
         if (!syncIssue && userRole === "admin" && (setupDirty || scoreDrafts.size)) {
           status = "waiting"; label = "DRAF BELUM DISIMPAN";
           message = scoreDrafts.size ? "Ada keputusan yang sedang disunting pada peranti ini. Isi kedua-dua skor dan tekan Sahkan Keputusan atau Sahkan Semula; tunggu pengesahan server." : "Tetapan atau senarai pasukan pada peranti ini belum disimpan. Gunakan Jana Jadual untuk menghantar perubahan selepas menyemak kesannya pada jadual dan skor.";
@@ -685,7 +736,7 @@
     const acceptServerData = raw => {
       const meta = readSyncMeta(raw);
       if (meta.protocol > SYNC_PROTOCOL || (serverMeta.protocol === SYNC_PROTOCOL && meta.protocol < SYNC_PROTOCOL)) {
-        syncError = "Versi data telah berubah. Pastikan semua admin menggunakan versi TOURNAMENT 3.0.1 yang sama, kemudian muat semula halaman.";
+        syncError = "Versi data telah berubah. Pastikan semua admin menggunakan versi TOURNAMENT 3.0.3 yang sama, kemudian muat semula halaman.";
         hydrated = false; updateSyncStatus(); return false;
       }
       if (meta.revision < serverMeta.revision) return true;
@@ -905,6 +956,7 @@
     const switchTab = tabId => {
       document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabId));
       document.querySelectorAll(".view-section").forEach(s => s.classList.toggle("active", s.id === tabId));
+      updatePageSponsorVisibility();
       if (tabId !== "resultsView") { document.body.classList.remove("results-photo-mode"); $("resultsPhotoBtn").textContent = "Paparan Foto"; }
       if (tabId === "bracketView") queueBracketLayout();
     };
@@ -2069,7 +2121,7 @@
       $("resultsPending").hidden = complete; $("resultsPending").textContent = ranking.reason;
       $("resultsPhotoBtn").disabled = !complete; $("resultsDownloadBtn").disabled = !complete;
       $("tabResultsBtn").classList.toggle("results-ready", complete);
-      if (!complete) { document.body.classList.remove("results-photo-mode"); $("resultsPhotoBtn").textContent = "Paparan Foto"; previousResultsComplete = false; return; }
+      if (!complete) { document.body.classList.remove("results-photo-mode"); $("resultsPhotoBtn").textContent = "Paparan Foto"; previousResultsComplete = false; updatePageSponsorVisibility(); return; }
       const card = $("finalResultsCard"); card.replaceChildren();
       const brand = el("div", "results-brand"), logo = el("img"); logo.src = "logo.png"; logo.alt = "Midnight Garage"; logo.onerror = () => { logo.hidden = true; };
       brand.append(logo, el("span", "", "MIDNIGHT GARAGE"));
@@ -2091,8 +2143,10 @@
         const strip = el("section", "results-fourth"); strip.append(el("div", "fourth-number", "04"), el("h3", "", placementLabel(fourth)));
         fourth.teams.forEach(team => strip.appendChild(el("p", "", team))); card.appendChild(strip);
       }
-      const footer = el("footer", "results-footer"), sponsor = el("img"); sponsor.src = "sponsor.png"; sponsor.alt = "Penaja kejohanan"; sponsor.onerror = () => { sponsor.hidden = true; };
-      footer.append(el("p", "", "TAHNIAH KEPADA SEMUA PEMENANG"), sponsor, el("small", "", "MIDNIGHT GARAGE TOURNAMENT")); card.appendChild(footer);
+      const footer = el("footer", "results-footer"), sponsors = el("div", "sponsor-logos");
+      sponsors.setAttribute("role", "group"); sponsors.setAttribute("aria-label", "Logo rakan kejohanan"); renderSponsorLogos(sponsors);
+      footer.append(el("p", "", "TAHNIAH KEPADA SEMUA PEMENANG"), sponsors, el("small", "", "MIDNIGHT GARAGE TOURNAMENT")); card.appendChild(footer);
+      updatePageSponsorVisibility();
       if (!previousResultsComplete && userRole && serverState && !setupDirty && !scoreDrafts.size) switchTab("resultsView");
       previousResultsComplete = !!serverState;
     };
@@ -2109,6 +2163,7 @@
       const button = $("resultsDownloadBtn"), exportSignature = canonical({ title: snapshot.title, ranking }); button.disabled = true;
       try {
         if (document.fonts?.ready) await document.fonts.ready;
+        const [logo, sponsors] = await Promise.all([loadBrandImage("logo.png"), loadSponsorImages()]);
         const canvas = document.createElement("canvas"), ctx = canvas.getContext("2d");
         const lines = (text, width, font) => {
           ctx.font = font; const out = []; let line = "";
@@ -2125,18 +2180,13 @@
         const panels = ranking.placements.filter(place => place.rank <= 4).map(place => ({ ...place, text: place.teams.flatMap(team => lines(team, 720, `${place.rank === 1 ? 800 : 700} ${place.rank === 1 ? 50 : 40}px sans-serif`)) }));
         const headerHeight = 300 + titleLines.length * 62;
         const panelHeight = place => Math.max(place.rank === 1 ? 214 : 154, 90 + place.text.length * (place.rank === 1 ? 61 : 50));
-        canvas.width = 1080; canvas.height = Math.max(1350, headerHeight + panels.reduce((sum, place) => sum + panelHeight(place) + 20, 0) + 160);
+        const sponsor = sponsors[0]?.image, sponsorHeight = sponsor ? Math.min(220, 900 * sponsor.naturalHeight / sponsor.naturalWidth) : 0;
+        const footerHeight = 120 + Math.ceil(sponsorHeight);
+        canvas.width = 1080; canvas.height = Math.max(1350, headerHeight + panels.reduce((sum, place) => sum + panelHeight(place) + 20, 0) + footerHeight);
         const gradient = ctx.createLinearGradient(0, 0, 1080, canvas.height); gradient.addColorStop(0, "#15263c"); gradient.addColorStop(.55, "#091321"); gradient.addColorStop(1, "#172331"); ctx.fillStyle = gradient; ctx.fillRect(0, 0, 1080, canvas.height);
         const glow = ctx.createRadialGradient(540, 220, 0, 540, 220, 800); glow.addColorStop(0, "rgba(215,174,83,.18)"); glow.addColorStop(1, "rgba(215,174,83,0)"); ctx.fillStyle = glow; ctx.fillRect(0, 0, 1080, canvas.height);
         ctx.strokeStyle = "#b8944a"; ctx.lineWidth = 2; ctx.strokeRect(25, 25, 1030, canvas.height - 50); ctx.strokeStyle = "rgba(215,174,83,.25)"; ctx.strokeRect(37, 37, 1006, canvas.height - 74);
-        const loadImage = src => new Promise(resolve => {
-          const existing = Array.from(document.images).find(img => img.getAttribute("src") === src && img.complete);
-          if (existing) return resolve(existing.naturalWidth ? existing : null);
-          const img = new Image(), timer = setTimeout(() => resolve(null), 8000);
-          img.onload = () => { clearTimeout(timer); resolve(img); }; img.onerror = () => { clearTimeout(timer); resolve(null); }; img.src = src;
-        });
-        const [logo, sponsor] = await Promise.all([loadImage("logo.png"), loadImage("sponsor.png")]);
-        const drawLogo = (img, x, y, width, height) => { const scale = Math.min(width / img.width, height / img.height); ctx.drawImage(img, x + (width - img.width * scale) / 2, y + (height - img.height * scale) / 2, img.width * scale, img.height * scale); };
+        const drawLogo = (img, x, y, width, height) => { const w = img.naturalWidth, h = img.naturalHeight, scale = Math.min(width / w, height / h); ctx.drawImage(img, x + (width - w * scale) / 2, y + (height - h * scale) / 2, w * scale, h * scale); };
         if (logo) drawLogo(logo, 415, 60, 250, 100);
         else { ctx.fillStyle = "#e0bd71"; ctx.font = "800 28px sans-serif"; ctx.textAlign = "center"; ctx.fillText("MIDNIGHT GARAGE", 540, 125); }
         ctx.textAlign = "center"; ctx.fillStyle = "#dcbc7c"; ctx.font = "600 21px sans-serif"; ctx.fillText("KEPUTUSAN RASMI KEJOHANAN", 540, 207);
@@ -2154,7 +2204,7 @@
           y += height + 20;
         });
         ctx.textAlign = "center"; ctx.fillStyle = "#dcbc7c"; ctx.font = "600 21px sans-serif"; ctx.fillText("TAHNIAH KEPADA SEMUA PEMENANG", 540, y + 37);
-        if (sponsor) drawLogo(sponsor, 390, y + 52, 300, 65);
+        if (sponsor) drawLogo(sponsor, 90, y + 52, 900, sponsorHeight);
         ctx.fillStyle = "#8fa2bb"; ctx.font = "500 17px sans-serif"; ctx.fillText("MIDNIGHT GARAGE TOURNAMENT", 540, canvas.height - 50);
         const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
         if (!blob) throw new Error("PNG_FAILED");
@@ -2228,6 +2278,7 @@
     $("btnLive").addEventListener("click", () => enterRole("participant"));
 
     $("teamCountLabel").textContent = getTeamList().length;
+    renderSponsorLogos($("pageSponsorLogos"));
     updateFormVisibility();
     updateSyncControls();
     ensureFirebase().catch(() => {});
