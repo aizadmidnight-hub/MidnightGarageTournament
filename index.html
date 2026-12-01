@@ -190,6 +190,7 @@
     body.results-photo-mode { padding:16px;background:#07111f; }body.results-photo-mode .hero,body.results-photo-mode .sync-panel,body.results-photo-mode #championBanner,body.results-photo-mode .nav-tabs,body.results-photo-mode #toast { display:none !important; }body.results-photo-mode .results-toolbar { width:min(1120px,100%);margin:0 auto 14px; }
     @media(max-width:600px) { .final-results-card { padding:26px 20px 22px;border-radius:18px; }.results-brand { flex-direction:column;gap:8px;font-size:10px; }.results-brand img { width:100px;height:60px; }.results-eyebrow { font-size:9px;letter-spacing:.15em; }.results-podium,.results-podium.podium-two { grid-template-columns:1fr;gap:14px;margin-top:25px; }.podium-rank-1 { order:-1; }.podium-tile { display:grid;grid-template-columns:58px minmax(0,1fr);text-align:left;align-items:center;padding:18px;gap:0 15px; }.podium-tile .podium-team { grid-column:2;margin:5px 0 0;font-size:21px; }.podium-tile .podium-label { grid-column:2;grid-row:1;margin:0;font-size:10px; }.podium-rank-1 .podium-team { font-size:26px; }.results-trophy,.podium-medal { grid-column:1;grid-row:1 / span 4;width:52px;height:64px;margin:0; }.podium-medal { height:50px; }.podium-base { display:none; }.results-fourth { gap:10px 14px;justify-content:flex-start; }.results-fourth p { flex-basis:100%;font-size:20px; }.results-footer p { font-size:9px;letter-spacing:.1em; }.results-toolbar button { font-size:12px;padding:10px 12px; } }
 
+    .schedule-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:14px 0}.schedule-actions{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.schedule-load{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:14px 0}.schedule-court{padding:14px;border:1px solid var(--line);border-radius:12px;background:rgba(66,211,146,.05)}.schedule-table{overflow:auto}.schedule-table td{min-width:100px;vertical-align:top}.schedule-table td:nth-child(4){min-width:220px;text-align:left}.schedule-table button{margin:3px;padding:7px 10px;font-size:12px}.schedule-warning{color:var(--warning)}#scheduleView p{font-size:14px;line-height:1.6}#scheduleView .field label{font-size:12px}#scheduleView [hidden]{display:none!important}.schedule-tag{display:inline-block;margin-top:5px;color:var(--accent-2);font-size:12px}
   </style>
 </head>
 <body>
@@ -231,7 +232,7 @@
       <details>
         <summary>Info Penyegerakan Admin</summary>
         <p>Semua admin dan penonton menerima kemas kini secara langsung apabila bersambung. Admin boleh mengemas kini perlawanan berbeza serentak. Isi kedua-dua skor dan tekan Sahkan Keputusan. Keputusan yang disahkan dikunci; tekan ikon Edit untuk membetulkannya, kemudian Sahkan Semula. Tunggu status Berjaya disimpan sebelum menutup halaman.</p>
-        <p>Jika perlawanan sama telah diubah oleh admin lain, simpanan berdasarkan skor lama akan dihentikan untuk semakan. Draf yang masih ditaip kekal apabila perlawanan lain dikemas kini. Guna Data Terkini membuang draf pada peranti ini sahaja. Tetapan dan senarai pasukan dihantar melalui Jana Jadual; perubahan itu menggantikan jadual sedia ada selepas pengesahan. Semua admin perlu menggunakan versi TOURNAMENT 3.2 yang sama.</p>
+        <p>Jika perlawanan sama telah diubah oleh admin lain, simpanan berdasarkan skor lama akan dihentikan untuk semakan. Draf yang masih ditaip kekal apabila perlawanan lain dikemas kini. Guna Data Terkini membuang draf pada peranti ini sahaja. Tetapan dan senarai pasukan dihantar melalui Jana Jadual; perubahan itu menggantikan jadual sedia ada selepas pengesahan. Semua admin perlu menggunakan versi TOURNAMENT 4.0 yang sama.</p>
         <p>Tie-breaker: pilih Standard Head-to-head dahulu, Standard Perbezaan gol dahulu atau Custom. Simpan Peraturan mengekalkan jadual. Pilihan disegerakkan kepada semua admin dan Live, lalu dikunci apabila keputusan pertama disahkan. Mata keseluruhan sentiasa pertama dan cabutan undi sentiasa terakhir. Custom menyusun tiga blok; Semak susunan penuh menunjukkan semua tujuh kriteria.</p>
         <p>Laporan PDF tersedia dalam Keputusan Akhir selepas semua keputusan disahkan. Laporan merangkumi kumpulan, skor perlawanan, bracket dan ranking mengikut format kejohanan. Bahagian panjang disambung ke muka surat baharu. Tempat yang tidak ditentukan melalui perlawanan ditulis sebagai kedudukan bersama atau peringkat tersingkir. Logo disertakan apabila fail tersedia. Tekan Simpan PDF untuk memuat turun salinan yang boleh dibuka tanpa Internet atau login.</p>
       </details>
@@ -246,6 +247,7 @@
       <button class="nav-btn active admin-only" data-tab="setupView" type="button">⚙️ 1. Tetapan & Pasukan</button>
       <button class="nav-btn" data-tab="groupView" id="tabGroupBtn" type="button">📊 Peringkat Kumpulan & Jadual</button>
       <button class="nav-btn" data-tab="bracketView" id="tabBracketBtn" type="button">🏆 Carta Kalah Mati (Bracket)</button>
+      <button class="nav-btn" data-tab="scheduleView" id="tabScheduleBtn" type="button">Jadual & Padang</button>
       <button class="nav-btn" data-tab="resultsView" id="tabResultsBtn" type="button">Keputusan Akhir</button>
     </div>
 
@@ -392,6 +394,25 @@
       <p id="resultsPending" class="results-pending" role="status"></p>
       <div id="finalResultsCard" class="final-results-card" hidden></div>
     </section>
+    <section id="scheduleView" class="view-section">
+      <article class="card admin-only"><div class="card-head"><h2>Tetapan Giliran & Padang</h2></div><div class="card-body">
+        <p>Selang ialah bilangan perlawanan lain di padang yang dituju, antara dua penampilan pasukan. BYE, slot kosong dan perlawanan dibatalkan tidak dikira. Untuk beberapa padang, slot menunjukkan giliran yang dirancang serentak; kemajuan sebenar direkodkan melalui Mula, Tamat Giliran atau pengesahan skor.</p>
+        <div class="schedule-fields"><div class="field"><label for="scheduleCourts">Bilangan padang</label><select id="scheduleCourts" data-admin-write="true"></select></div>
+        <div class="field"><label for="scheduleAssignment">Agihan kumpulan</label><select id="scheduleAssignment" data-admin-write="true"><option value="auto">Auto — seimbangkan beban</option><option value="manual">Tetapkan setiap kumpulan</option></select></div>
+        <div class="field"><label for="scheduleRestMode">Selang perlawanan</label><select id="scheduleRestMode" data-admin-write="true"><option value="auto">Auto Seimbang</option><option value="custom">Minimum ditetapkan penganjur</option></select></div>
+        <div class="field"><label for="scheduleMinRest">Minimum perlawanan rehat</label><input id="scheduleMinRest" type="number" min="0" max="100" value="0" data-admin-write="true"></div></div>
+        <div id="scheduleGroupAssignments" class="schedule-fields"></div><div id="scheduleRoundAssignments" class="schedule-fields"></div>
+        <div class="schedule-actions"><button id="scheduleGenerate" class="primary-btn" type="button" data-admin-write="true">Jana Pratonton Giliran</button><button id="scheduleSave" class="primary-btn" type="button" data-admin-write="true">Sahkan & Simpan Jadual</button><button id="scheduleCancel" class="secondary-btn" type="button">Batal Pratonton</button></div>
+        <p id="scheduleDraftNotice" role="status"></p>
+        <details><summary>Info susunan dan selang</summary><p>Auto Seimbang mencuba beberapa susunan dan memilih hasil dengan selang minimum serta agihan rehat lebih seimbang. Hasil bergantung pada jumlah pasukan, saiz kumpulan, padang dan laluan kalah mati; selang sama tepat atau susunan optimum mutlak tidak dijamin. Mod Minimum menghalang simpanan jika ada pasukan di bawah syarat. Mula dan Tamat Giliran mengawal giliran sahaja; skor rasmi tetap perlu disahkan di perlawanan asal. Gunakan Tamat Giliran sebaik permainan tamat untuk kiraan selang sebenar yang tepat.</p><p>Selepas permainan bermula, perlawanan selesai/aktif dan giliran sebelumnya dikekalkan. Susun semula hanya baki yang belum dimainkan. Jika keputusan lama sudah ada sebelum jadual ini diaktifkan, urutan rehat sejarah tidak diketahui dan akan ditandakan. Laluan kalah mati menggunakan semua calon yang mungkin layak untuk semakan pertindihan secara konservatif. Final Penentuan Double Elimination dimasukkan selepas ia diperlukan.</p></details>
+      </div></article>
+      <article class="card"><div class="card-head"><h2>Giliran Perlawanan</h2><button id="schedulePDF" class="secondary-btn" type="button">Muat Turun PDF Jadual</button></div><div class="card-body">
+        <p id="scheduleNotice" role="status"></p><div id="scheduleLoad" class="schedule-load"></div><div id="scheduleNow" class="schedule-load"></div>
+        <div class="schedule-fields"><div class="field"><label for="scheduleFilter">Padang</label><select id="scheduleFilter"></select></div><div class="field"><label for="scheduleSearch">Cari pasukan / kumpulan</label><input id="scheduleSearch" type="text" placeholder="Nama pasukan atau kumpulan"></div></div>
+        <div class="schedule-table"><table><thead><tr><th>Giliran / Slot</th><th>Padang</th><th>Peringkat</th><th>Perlawanan</th><th>Status</th><th class="admin-only">Tindakan</th></tr></thead><tbody id="scheduleRows"></tbody></table></div>
+      </div></article>
+      <article class="card"><div class="card-head"><h2>Semakan Selang Setiap Pasukan</h2></div><div class="card-body"><p>Kiraan di bawah ialah selang yang dirancang. Kalah mati mengambil kira calon pasukan; selepas keputusan disahkan, calon menjadi lebih tepat. Selang sebenar hanya boleh dinilai daripada giliran tamat yang direkodkan.</p><div class="schedule-table"><table><thead><tr><th>Pasukan</th><th>Giliran dirancang</th><th>Selang dirancang</th><th>Selang sebenar direkodkan</th></tr></thead><tbody id="scheduleStats"></tbody></table></div></div></article>
+    </section>
     <footer id="pageSponsorFooter" class="page-sponsor-footer" hidden><div id="pageSponsorLogos" class="sponsor-logos" role="group" aria-label="Logo rakan kejohanan" hidden></div></footer>
   </main>
 
@@ -436,6 +457,7 @@
     <div id="standingReasonBody"></div>
     <div class="transfer-actions"><button id="closeStandingReasonBtn" class="secondary-btn" type="button">Tutup</button></div>
   </dialog>
+  <dialog id="schedulePositionDialog" class="transfer-dialog" aria-labelledby="schedulePositionTitle"><h2 id="schedulePositionTitle">Ubah Giliran</h2><div class="field"><label for="schedulePositionCourt">Padang</label><select id="schedulePositionCourt"></select></div><div class="field"><label for="schedulePositionSlot">Slot</label><input id="schedulePositionSlot" type="number" min="1"></div><p>Perubahan akan dipaparkan sebagai pratonton. Semak semua konflik sebelum menyimpan.</p><div class="transfer-actions"><button id="schedulePositionCancel" class="secondary-btn" type="button">Batal</button><button id="schedulePositionSave" class="primary-btn" type="button">Semak Perubahan</button></div></dialog>
   <script>
   (() => {
     let liveRef = null;
@@ -472,7 +494,7 @@
     const STORAGE_KEY = "midnightGarageTourneyV1";
     const DEFAULT_TOURNAMENT_TITLE = "MIDNIGHT GARAGE TOURNAMENT";
     const QUALIFY_COUNTS = [1, 2, 3, 4];
-    const SYNC_PROTOCOL = 5;
+    const SYNC_PROTOCOL = 6;
     const TIE_BLOCKS = { h2h: "Head-to-head (mata, perbezaan gol, jaringan)", gd: "Perbezaan gol keseluruhan", gf: "Jaringan gol keseluruhan" };
     const TIE_PRESETS = { head_to_head: ["h2h", "gd", "gf"], goal_difference: ["gd", "gf", "h2h"] };
     const TIE_MODES = { head_to_head: "Standard: Head-to-head dahulu", goal_difference: "Standard: Perbezaan gol dahulu", custom: "Custom — Lanjutan" };
@@ -500,7 +522,7 @@
       teamsText: "",
       groups: [],
       bracket: [],
-      champion: ""
+      champion: "", schedule:null
     };
 
     const teamNameKey = value => value.normalize("NFC").toLocaleLowerCase("ms");
@@ -605,6 +627,221 @@
         Object.keys(item).sort().reduce((out, name) => { if (item[name] !== undefined) out[name] = item[name]; return out; }, {}) : item;
     });
     const same = (a, b) => canonical(a) === canonical(b);
+    // Scheduling is a separate order of stable fixture references; score arrays never move.
+    const scheduleKey = (scope,outer,index) => `${scope === 'group'?'g':'k'}:${outer}:${index}`;
+    const scheduleConfig = (value = {}, tournament = state) => {
+      const courts = Number(value.courts ?? 1), minRest = Number(value.minRest ?? 0);
+      if (!Number.isInteger(courts) || courts < 1 || courts > 16 || !Number.isInteger(minRest) || minRest < 0 || minRest > 100) throw new Error('Tetapan padang atau selang tidak sah.');
+      const map = (items,length,auto) => Array.from({length},(_,i) => { const n=Number(items?.[i] ?? auto); if(!Number.isInteger(n)||n<auto||n>courts)throw new Error('Agihan padang tidak sah.');return n; });
+      return {courts, assignment:value.assignment==='manual'?'manual':'auto', restMode:value.restMode==='custom'?'custom':'auto',minRest,
+        groupCourts:map(value.groupCourts,tournament.groups.length,1),roundCourts:map(value.roundCourts,tournament.bracket.length,0)};
+    };
+    const readSchedule = (raw,tournament) => {
+      if(raw==null)return null;
+      if(raw.version!==1 || !Array.isArray(raw.entries))throw new Error('INVALID_SCHEDULE');
+      const config=scheduleConfig(raw.config,tournament),seen=new Set();
+      const entries=raw.entries.map(e=>{
+        if(!e || !/^[gk]:\d+:\d+$/.test(e.key) || seen.has(e.key) || !Number.isInteger(e.court) || e.court<1 || e.court>config.courts || !Number.isInteger(e.slot) || e.slot<1 || !['pending','playing','finished','cancelled'].includes(e.phase))throw new Error('INVALID_SCHEDULE');
+        seen.add(e.key);return {key:e.key,court:e.court,slot:e.slot,phase:e.phase,seq:Math.max(0,Number(e.seq)||0),note:String(e.note||'')};
+      });
+      return {version:1,config,entries,tick:Math.max(Number(raw.tick)||0,...entries.map(e=>e.seq),0),historical:raw.historical===true};
+    };
+    const scheduleFixtures = tournament => {
+      const rows=[],byId=new Map(),knock=bracketEntries(tournament.bracket),cache=new Map();
+      const all=new Map(knock.map(e=>[e.match.id,e]));
+      const possibilities=(entry,trail=new Set())=>{
+        if(cache.has(entry.match.id))return cache.get(entry.match.id);
+        if(trail.has(entry.match.id))throw new Error('Laluan bracket berulang.');
+        const next=new Set(trail);next.add(entry.match.id);
+        const sources=getMatchSources(tournament.bracket,entry.r,entry.m),teams=new Set();
+        for(let i=0;i<2;i++){
+          const source=sources[i]&&all.get(sources[i].matchId),name=i?entry.match.away:entry.match.home;
+          if(source){const resolved=sources[i].outcome==='loser'?getKnockoutLoser(source.match):getKnockoutWinner(source.match);if(realTeam(resolved))teams.add(resolved);else possibilities(source,next).forEach(t=>teams.add(t));}else if(realTeam(name))teams.add(name);
+        }
+        const out=[...teams];cache.set(entry.match.id,out);return out;
+      };
+      tournament.groups.forEach((group,g)=>group.matches.forEach((match,m)=>{
+        if(!realTeam(match.home)||!realTeam(match.away)||match.home===match.away)return;
+        rows.push({key:scheduleKey('group',g,m),scope:'group',outer:g,index:m,match,label:group.name,teams:[match.home,match.away],deps:[]});
+      }));
+      const groupKeys=rows.map(r=>r.key);
+      for(const entry of knock){
+        const match=entry.match;
+        if(match.inactive || !isResetRequired(tournament.bracket,match) || [match.home,match.away].includes('BYE'))continue;
+        const row={key:scheduleKey('knockout',entry.r,entry.m),scope:'knockout',outer:entry.r,index:entry.m,match,label:entry.round.name,teams:possibilities(entry),deps:[]};
+        if(!row.teams.length)continue;
+        rows.push(row);byId.set(match.id,row);
+      }
+      const upstream=(source,trail=new Set())=>{
+        if(!source || trail.has(source.matchId))return [];
+        const playable=byId.get(source.matchId);if(playable)return [playable.key];
+        const entry=all.get(source.matchId);if(!entry)return [];
+        const next=new Set(trail);next.add(source.matchId);return getMatchSources(tournament.bracket,entry.r,entry.m).flatMap(s=>upstream(s,next));
+      };
+      for(const row of rows.filter(r=>r.scope==='knockout')){
+        row.deps=[...new Set([...groupKeys,...getMatchSources(tournament.bracket,row.outer,row.index).flatMap(s=>upstream(s)),...(row.match.resetAfter?upstream({matchId:row.match.resetAfter}):[])])];
+      }
+      return rows;
+    };
+    const scheduleFixtureShape = tournament => canonical({groups:tournament.groups.map(g=>({teams:g.teams,matches:g.matches.map(m=>[m.id,m.home,m.away])})),
+      bracket:tournament.bracket.map((r,i)=>({stage:r.stage,matches:r.matches.map(m=>[m.id,i===0?[m.home,m.away]:null,m.homeFrom,m.awayFrom,m.resetAfter])}))});
+    const schedulePhase = (entry,row) => getMatchScores(row.match)!==null?'finished':entry.phase;
+    const scheduleRows = tournament => {
+      const fixtures=new Map(scheduleFixtures(tournament).map(r=>[r.key,r]));
+      return (tournament.schedule?.entries||[]).filter(e=>fixtures.has(e.key)).map(e=>({...e,...fixtures.get(e.key),phase:schedulePhase(e,fixtures.get(e.key))})).sort((a,b)=>a.slot-b.slot||a.court-b.court);
+    };
+    const scheduleUpper = (values,target) => {let low=0,high=values.length;while(low<high){const mid=(low+high)>>1;if(values[mid]<=target)low=mid+1;else high=mid;}return low;};
+    const scheduleStats = tournament => {
+      const rows=scheduleRows(tournament).filter(r=>r.phase!=='cancelled'),stats=new Map(),courtSlots=new Map(),courtSeq=new Map();
+      for(const row of rows){if(!courtSlots.has(row.court))courtSlots.set(row.court,[]);courtSlots.get(row.court).push(row.slot);if(row.seq>0&&row.phase==='finished'){if(!courtSeq.has(row.court))courtSeq.set(row.court,[]);courtSeq.get(row.court).push(row.seq);}}
+      for(const seq of courtSeq.values())seq.sort((a,b)=>a-b);
+      for(const row of rows){
+        for(const team of row.teams){
+          if(!stats.has(team))stats.set(team,{team,turns:[],gaps:[],actualGaps:[]});
+          const item=stats.get(team),last=item.turns.at(-1);
+          if(last){const slots=courtSlots.get(row.court)||[],gap=scheduleUpper(slots,row.slot-1)-scheduleUpper(slots,last.slot);item.gaps.push(gap);}
+          item.turns.push({key:row.key,slot:row.slot,court:row.court});
+        }
+      }
+      // Realized rests count completed games on the destination pitch since the last completed appearance.
+      for(const item of stats.values()){
+        const done=rows.filter(r=>r.seq>0&&r.phase==='finished'&&[r.match.home,r.match.away].includes(item.team)).sort((a,b)=>a.seq-b.seq);
+        for(let i=1;i<done.length;i++){const seq=courtSeq.get(done[i].court)||[];item.actualGaps.push(scheduleUpper(seq,done[i].seq-1)-scheduleUpper(seq,done[i-1].seq));}
+      }
+      return [...stats.values()].map(s=>({...s,min:s.gaps.length?Math.min(...s.gaps):null,max:s.gaps.length?Math.max(...s.gaps):null}));
+    };
+    const scheduleProblems = tournament => {
+      if(!tournament.schedule)return ['Jadual giliran belum dijana.'];
+      const s=tournament.schedule,rows=scheduleRows(tournament),keys=new Set(rows.map(r=>r.key)),errors=[],occupied=new Set(),placed=new Map(rows.map(r=>[r.key,r]));
+      if(scheduleFixtures(tournament).some(r=>!keys.has(r.key)))errors.push('Ada perlawanan belum mempunyai giliran. Jana semula baki jadual.');
+      for(const r of rows.filter(r=>r.phase!=='cancelled')){
+        const position=`${r.court}:${r.slot}`;if(occupied.has(position))errors.push('Dua perlawanan bertindih pada padang dan slot sama.');occupied.add(position);
+        if(r.scope==='group' && r.court!==s.config.groupCourts[r.outer])errors.push(`Agihan padang ${r.label} tidak dipatuhi.`);
+        if(r.scope==='knockout'&&s.config.roundCourts[r.outer]&&r.court!==s.config.roundCourts[r.outer])errors.push(`Padang ${r.label} tidak dipatuhi.`);
+        if(r.deps.some(k=>!placed.has(k)||placed.get(k).phase==='cancelled'||placed.get(k).slot>=r.slot))errors.push(`Laluan sumber belum mendahului ${r.label}.`);
+        if(rows.some(other=>other.key!==r.key&&other.phase!=='cancelled'&&other.slot===r.slot&&other.teams.some(t=>r.teams.includes(t))))errors.push('Pasukan berkemungkinan bermain serentak pada dua padang.');
+      }
+      if(s.config.restMode==='custom')for(const team of scheduleStats(tournament))if(team.gaps.some(g=>g<s.config.minRest))errors.push(`${team.team}: selang kurang daripada ${s.config.minRest} perlawanan.`);
+      return [...new Set(errors)];
+    };
+    const scheduleAssignments = (tournament,config) => {
+      const cfg=copy(config),load=Array(cfg.courts).fill(0);
+      if(cfg.assignment==='auto'){
+        tournament.groups.map((g,i)=>({i,count:g.matches.filter(m=>realTeam(m.home)&&realTeam(m.away)).length})).sort((a,b)=>b.count-a.count||a.i-b.i).forEach(g=>{const court=load.indexOf(Math.min(...load));cfg.groupCourts[g.i]=court+1;load[court]+=g.count;});
+      }
+      return cfg;
+    };
+    const buildPlayingSchedule = (tournament,rawConfig,keepPlayed=true) => {
+      const cfg=scheduleAssignments(tournament,scheduleConfig(rawConfig,tournament)),fixtures=scheduleFixtures(tournament),byKey=new Map(fixtures.map(r=>[r.key,r])),old=tournament.schedule;
+      let frozen=[];
+      if(keepPlayed&&old){
+        const last=new Map();for(const row of scheduleRows(tournament))if(row.phase==='playing'||row.phase==='finished'||row.seq>0)last.set(row.court,Math.max(last.get(row.court)||0,row.slot));
+        frozen=old.entries.filter(e=>byKey.has(e.key)&&e.slot<=(last.get(e.court)||0)).map(copy);
+        if(frozen.some(e=>e.court>cfg.courts || (byKey.get(e.key).scope==='group'&&cfg.groupCourts[byKey.get(e.key).outer]!==e.court)))throw new Error('Agihan padang bagi perlawanan yang sudah bermula dikunci.');
+      }else{
+        // Legacy completed games have no known historical order; keep them explicitly labelled.
+        const done=fixtures.filter(r=>getMatchScores(r.match)!==null);let slot=0;
+        frozen=done.map(r=>({key:r.key,court:r.scope==='group'?cfg.groupCourts[r.outer]:(cfg.roundCourts[r.outer]||1),slot:++slot,phase:'finished',seq:0,note:''}));
+      }
+      const held=new Set(frozen.map(e=>e.key)),cancelled=new Map((old?.entries||[]).filter(e=>e.phase==='cancelled'&&!held.has(e.key)).map(e=>[e.key,e]));
+      const todo=fixtures.filter(r=>!held.has(r.key)&&!cancelled.has(r.key));let best=null,bestCost=null;
+      const compare=(a,b)=>{for(let i=0;i<a.length;i++)if(Math.abs(a[i]-b[i])>1e-8)return a[i]-b[i];return 0;};
+      for(let attempt=0;attempt<Math.min(24,Math.max(2,Math.floor(4000/Math.max(1,todo.length))));attempt++){
+        let seed=attempt+17;const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+        const entries=frozen.map(copy),done=new Map(entries.map(e=>[e.key,e.slot])),remaining=[...todo],lastTeam=new Map(),courtRows=Array.from({length:cfg.courts},()=>[]);
+        const remember=(e,row)=>{if(e.phase==='cancelled')return;courtRows[e.court-1].push(e.slot);for(const team of row.teams)lastTeam.set(team,e.slot);};
+        entries.slice().sort((a,b)=>a.slot-b.slot).forEach(e=>remember(e,byKey.get(e.key)));
+        let slot=Math.max(0,...entries.map(e=>e.slot))+1,guard=0;
+        while(remaining.length){
+          if(++guard>fixtures.length*3+10)throw new Error('Jadual tidak dapat disusun kerana laluan perlawanan atau pembatalan.');
+          const selected=[],used=new Set();
+          for(let court=1;court<=cfg.courts;court++){
+            const eligible=remaining.filter(r=>!selected.includes(r)&&(!((r.scope==='group'?cfg.groupCourts[r.outer]:cfg.roundCourts[r.outer])||0)||(r.scope==='group'?cfg.groupCourts[r.outer]:cfg.roundCourts[r.outer])===court)&&r.deps.every(k=>done.has(k)&&done.get(k)<slot)&&!r.teams.some(t=>used.has(t)));
+            if(!eligible.length)continue;
+            const ranked=eligible.map(r=>{
+              const gaps=r.teams.map(t=>lastTeam.has(t)?courtRows[court-1].length-scheduleUpper(courtRows[court-1],lastTeam.get(t)):10000);
+              return {r,score:Math.min(...gaps)*1000+gaps.reduce((a,b)=>a+Math.min(b,100),0)+rand()*40};
+            }).sort((a,b)=>b.score-a.score);
+            const row=ranked[0].r,e={key:row.key,court,slot,phase:'pending',seq:0,note:''};entries.push(e);selected.push(row);row.teams.forEach(t=>used.add(t));
+          }
+          if(!selected.length)throw new Error('Tiada susunan sah. Semak perlawanan dibatalkan dan laluan bracket.');
+          for(const row of selected){const e=entries.find(x=>x.key===row.key);done.set(row.key,slot);remember(e,row);remaining.splice(remaining.indexOf(row),1);}slot++;
+        }
+        for(const [key,e]of cancelled)if(byKey.has(key))entries.push({...e,slot:slot++,court:Math.min(e.court,cfg.courts)});
+        const candidate={version:1,config:cfg,entries,tick:old?.tick||0,historical:old?.historical===true||(!old&&frozen.length>0)},temp={...tournament,schedule:candidate},stats=scheduleStats(temp),gaps=stats.flatMap(s=>s.gaps);
+        const average=gaps.length?gaps.reduce((a,b)=>a+b,0)/gaps.length:0;
+        const cost=[gaps.length?-Math.min(...gaps):0,gaps.filter(g=>g===0).length,gaps.reduce((sum,g)=>sum+1/(g+1),0),gaps.reduce((sum,g)=>sum+(g-average)**2,0)];
+        if(!bestCost||compare(cost,bestCost)<0){best=candidate;bestCost=cost;}
+      }
+      return best;
+    };
+    const reconcileSchedule = (before,after) => {
+      if(!before.schedule || !after.schedule)return;
+      if(scheduleFixtureShape(before)!==scheduleFixtureShape(after)){
+        const groupShape=t=>canonical(t.groups.map(g=>({teams:g.teams,matches:g.matches.map(m=>[m.id,m.home,m.away])})));
+        if(groupShape(before)!==groupShape(after)){after.schedule=null;return;}
+        after.schedule={...copy(before.schedule),entries:before.schedule.entries.filter(e=>e.key.startsWith('g:')),config:{...copy(before.schedule.config),roundCourts:after.bracket.map(()=>0)}};
+      }
+    };
+    const recordScheduleResult = (before,after,change) => {
+      if(!after.schedule)return;
+      const key=scheduleKey(change.scope,change.outer,change.match),s=after.schedule,e=s.entries.find(e=>e.key===key);
+      if(e&&!change.clear){e.phase='finished';const old=change.scope==='group'?before.groups[change.outer]?.matches[change.match]:before.bracket[change.outer]?.matches[change.match];if(!e.seq&&getMatchScores(old)===null)e.seq=++s.tick;}
+      if(change.scope==='knockout')for(const entry of s.entries.filter(e=>e.key.startsWith('k:')&&e.key!==key)){
+        const [,r,m]=entry.key.split(':').map(Number),old=before.bracket[r]?.matches[m],next=after.bracket[r]?.matches[m];
+        if(old&&next&&((old.home!==next.home||old.away!==next.away)||(getMatchScores(old)!==null&&getMatchScores(next)===null))){entry.phase='pending';entry.seq=0;}
+      }
+    };
+    const changePlayingSchedule = (current,change) => {
+      if(!same(current.schedule,change.expectedSchedule))return {conflict:'Jadual atau kemajuan padang telah berubah. Semak pratonton terkini.'};
+      const next=copy(current),s=next.schedule;
+      if(change.action==='plan'){
+        if(change.expectedResults!==canonical({groups:current.groups,bracket:current.bracket}))return {conflict:'Keputusan berubah selepas pratonton dijana. Jana semula pratonton.'};
+        const proposal=readSchedule(change.plan,next),issues=scheduleProblems({...next,schedule:proposal});
+        if(issues.length)return {conflict:issues[0]};
+        const existingEntries=new Map((s?.entries||[]).map(e=>[e.key,e])),fixtureMap=new Map(scheduleFixtures(next).map(r=>[r.key,r]));
+        if(proposal.entries.some(e=>{const prior=existingEntries.get(e.key),row=fixtureMap.get(e.key);return !row || (prior ? e.phase!==prior.phase||e.seq!==prior.seq||e.note!==prior.note : e.seq!==0||e.note!==''||e.phase!==(getMatchScores(row.match)!==null?'finished':'pending'));}))return {conflict:'Kemajuan perlawanan hanya boleh diubah melalui Mula, Tamat Giliran atau pengesahan skor.'};
+        const existing=scheduleRows(current),protectedKeys=new Set();
+        for(const row of existing)if(row.phase==='finished'||row.phase==='playing'||row.seq>0)for(const prev of existing.filter(e=>e.court===row.court&&e.slot<=row.slot))protectedKeys.add(prev.key);
+        for(const key of protectedKeys){const old=current.schedule.entries.find(e=>e.key===key),replacement=proposal.entries.find(e=>e.key===key);if(!same(old,replacement))return {conflict:'Perlawanan yang sudah bermula atau selesai tidak boleh dialihkan.'};}
+        if(s&&s.tick!==proposal.tick)return {conflict:'Rekod giliran telah berubah.'};
+        next.schedule=proposal;return {data:next};
+      }
+      if(!s)return {conflict:'Jana jadual giliran dahulu.'};
+      const rows=scheduleRows(next),row=rows.find(r=>r.key===change.key),entry=s.entries.find(e=>e.key===change.key);
+      if(!row||!entry)return {conflict:'Perlawanan tidak dijumpai.'};
+      if(change.action==='finish'){
+        if(row.phase!=='playing')return {conflict:'Perlawanan ini belum ditandakan sedang bermain.'};
+        entry.phase='finished';entry.seq=++s.tick;
+      }else if(change.action==='start'){
+        if(row.phase!=='pending')return {conflict:'Giliran perlawanan telah berubah.'};
+        const prior=rows.filter(e=>e.court===row.court&&e.slot<row.slot&&e.phase==='pending');
+        if(prior.length || rows.some(e=>e.phase==='playing'&&(e.court===row.court||[e.match.home,e.match.away].some(t=>[row.match.home,row.match.away].includes(t)))))return {conflict:'Selesaikan giliran sebelumnya atau perlawanan aktif dahulu.'};
+        if(!realTeam(row.match.home)||!realTeam(row.match.away))return {conflict:'Pasukan perlawanan belum dimuktamadkan.'};
+        if(row.scope==='knockout'&&(getBracketReview(next).stale||row.deps.some(k=>{const source=rows.find(e=>e.key===k);return !source||getMatchScores(source.match)===null;})))return {conflict:'Sahkan keputusan perlawanan sumber dahulu.'};
+        const planned=new Map(scheduleStats(next).map(t=>[t.team,t]));
+        const rests=[row.match.home,row.match.away].map(team=>{
+          const prev=rows.filter(e=>e.seq>0&&e.phase==='finished'&&[e.match.home,e.match.away].includes(team)).sort((a,b)=>b.seq-a.seq)[0];
+          if(!prev)return null;
+          const stat=planned.get(team),at=stat?.turns.findIndex(t=>t.key===row.key)??-1;
+          return {gap:rows.filter(e=>e.phase==='finished'&&e.court===row.court&&e.seq>prev.seq).length,target:s.config.restMode==='custom'?s.config.minRest:(at>0?stat.gaps[at-1]:0)};
+        }).filter(x=>x!==null);
+        const short=rests.filter(x=>x.gap<x.target);
+        if(short.length&&(!change.approvedRest||s.config.restMode==='custom'))return {conflict:`Selang sebenar belum mencapai ${Math.max(...short.map(x=>x.target))} perlawanan rehat. Semak giliran padang.`};
+        entry.phase='playing';
+      }else if(change.action==='restore'){
+        if(row.phase!=='cancelled'||entry.seq)return {conflict:'Hanya perlawanan dibatalkan yang belum dimainkan boleh dipulihkan.'};
+        entry.phase='pending';entry.note='';
+        const issues=scheduleProblems(next);if(issues.length)return {conflict:'Giliran tidak dapat dipulihkan: '+issues[0]};
+      }else if(change.action==='cancel'){
+        if(row.phase==='finished'||row.phase==='playing'||entry.seq)return {conflict:'Perlawanan yang sudah bermula tidak boleh dibatalkan dari jadual.'};
+        if(!String(change.note||'').trim())return {conflict:'Masukkan sebab pembatalan.'};
+        if(rows.some(r=>r.deps.includes(row.key)))return {conflict:'Perlawanan ini mempunyai laluan kelayakan. Gunakan tangguh atau ubah giliran.'};
+        entry.phase='cancelled';entry.note=String(change.note).trim();
+      }else return {conflict:'Tindakan jadual tidak sah.'};
+      return {data:next};
+    };
+
     const readTournament = raw => {
       if (raw !== null && (!raw || typeof raw !== "object" || Array.isArray(raw))) throw new Error("INVALID_TOURNAMENT");
       const data = raw || {};
@@ -625,7 +862,7 @@
         return result;
       });
       const bracket = list(data.bracket).map(round => ({ ...round, matches: list(round.matches).map(m => normalizeMatch(m, true)) }));
-      return {
+      const tournament = {
         title: typeof data.title === "string" && data.title.trim() ? data.title : DEFAULT_TOURNAMENT_TITLE,
         format: ["group_knockout", "knockout", "league"].includes(data.format) ? data.format : "group_knockout",
         eliminationMode: data.eliminationMode === "double" ? "double" : "single",
@@ -636,6 +873,8 @@
         teamsText: typeof data.teamsText === "string" ? data.teamsText : "", groups, bracket,
         champion: typeof data.champion === "string" ? data.champion : ""
       };
+      tournament.schedule=readSchedule(data.schedule,tournament);
+      return tournament;
     };
     const readSyncMeta = raw => ({
       protocol: Number(raw?._sync?.protocol) || 0,
@@ -660,9 +899,14 @@
         if (tieRulesLocked(current) && !reset && !same(getTieRules(current), getTieRules(replacement))) return { conflict: "Peraturan tie-breaker dikunci selepas keputusan pertama disahkan. Reset Semua diperlukan untuk kejohanan baharu." };
         if (reset) Object.assign(replacement, getTieRules({}), { tieBreakLocked: false });
         else replacement.tieBreakLocked = tieRulesLocked(current) || tieRulesLocked(replacement);
+        if(reset) replacement.schedule=null; else reconcileSchedule(current,replacement);
         return { data: replacement, generation: meta.generation + 1 };
       }
       if (topology(current) !== change.topology) return { conflict: "Susunan pasukan, perlawanan atau peraturan tie-breaker telah berubah. Semak data terkini dahulu." };
+      if(change.kind==='schedule'){
+        const result=changePlayingSchedule(current,change);
+        return result.conflict?result:{data:result.data,generation:meta.generation};
+      }
       let impact = null;
       if (change.kind === "tie-rules") {
         if (tieRulesLocked(current)) return { conflict: "Peraturan tie-breaker telah dikunci kerana keputusan pertama sudah disahkan." };
@@ -705,11 +949,13 @@
         if (getBracketReview(next).stale) next.champion = "";
         else if (next.bracket.length) next.bracket = propagateBracket(next.bracket, next);
       } else throw new Error("UNKNOWN_CHANGE");
+      if(change.kind==="match-result")recordScheduleResult(current,next,change);
       return { data: next, generation: meta.generation, impact };
     };
 
     let serverState = null, serverMeta = { protocol: 0, revision: 0, generation: 0 };
     let tieRuleDraft = null, tieRuleBase = null;
+    let scheduleDraftConfig=null,scheduleDraftPlan=null,scheduleDraftBase=null,scheduleFilter=0,scheduleSearch="",schedulePDFBusy=false;
     let connected = false, hydrated = false, saving = false, realtimeAttached = false, hydrating = false;
     let syncError = "", syncIssue = "", lastSaved = "", connectionRef = null;
     let setupDirty = false, setupBase = null, pendingImportBase = null, advanceOptionsDirty = false;
@@ -734,8 +980,8 @@
       else if (hydrated) {
         status = syncIssue ? "conflict" : "saved";
         label = syncIssue ? "PERLU SEMAKAN" : userRole === "admin" ? "TERKINI · ADMIN" : "TERKINI · LIVE";
-        message = syncIssue || (lastSaved ? `Berjaya disimpan pada ${lastSaved}. Semua admin dan penonton menerima kemas kini secara langsung.` : "Data terkini diterima. Kemas kini daripada admin lain akan dipaparkan secara automatik. TOURNAMENT 3.2");
-        if (!syncIssue && userRole === "admin" && (setupDirty || scoreDrafts.size || tieRuleDraft)) {
+        message = syncIssue || (lastSaved ? `Berjaya disimpan pada ${lastSaved}. Semua admin dan penonton menerima kemas kini secara langsung.` : "Data terkini diterima. Kemas kini daripada admin lain akan dipaparkan secara automatik. TOURNAMENT 4.0");
+        if (!syncIssue && userRole === "admin" && (setupDirty || scoreDrafts.size || tieRuleDraft || scheduleDraftConfig)) {
           status = "waiting"; label = "DRAF BELUM DISIMPAN";
           message = scoreDrafts.size ? "Ada keputusan yang sedang disunting pada peranti ini. Isi kedua-dua skor dan tekan Sahkan Keputusan atau Sahkan Semula; tunggu pengesahan server." : "Tetapan atau senarai pasukan pada peranti ini belum disimpan. Gunakan Jana Jadual untuk menghantar perubahan selepas menyemak kesannya pada jadual dan skor.";
           if (tieRuleDraft) message = "Draf peraturan tie-breaker belum disimpan. Tekan Simpan Peraturan atau Jana Jadual sebelum mengesahkan keputusan.";
@@ -746,8 +992,8 @@
       $("syncNotice").textContent = message;
       $("syncPanel").dataset.issue = String(!!syncIssue || !!syncError);
       $("retrySyncBtn").hidden = saving || !(syncError || (!hasConnection() && userRole));
-      $("discardDraftsBtn").hidden = userRole !== "admin" || saving || !(syncIssue || setupDirty || scoreDrafts.size || tieRuleDraft);
-      updateSyncControls(); refreshPDFExport();
+      $("discardDraftsBtn").hidden = userRole !== "admin" || saving || !(syncIssue || setupDirty || scoreDrafts.size || tieRuleDraft || scheduleDraftConfig);
+      updateSyncControls(); refreshPDFExport(); refreshScheduleControls();
     };
     const canEditTournament = () => {
       if (userRole === "admin" && hydrated && hasConnection() && !saving && !syncError) return true;
@@ -784,7 +1030,7 @@
     const acceptServerData = raw => {
       const meta = readSyncMeta(raw);
       if (meta.protocol > SYNC_PROTOCOL || (serverMeta.protocol === SYNC_PROTOCOL && meta.protocol < SYNC_PROTOCOL)) {
-        syncError = "Versi data telah berubah. Pastikan semua admin menggunakan versi TOURNAMENT 3.2 yang sama, kemudian muat semula halaman.";
+        syncError = "Versi data telah berubah. Pastikan semua admin menggunakan versi TOURNAMENT 4.0 yang sama, kemudian muat semula halaman.";
         hydrated = false; updateSyncStatus(); return false;
       }
       if (meta.revision < serverMeta.revision) return true;
@@ -869,6 +1115,7 @@
           if (change.kind === "match-result") scoreDrafts.delete(matchDraftKey(change.scope, change.outer, change.match));
           if (change.kind === "replace") { setupDirty = false; setupBase = null; scoreDrafts.clear(); tieRuleDraft = null; tieRuleBase = null; }
           if (change.kind === "tie-rules") { tieRuleDraft = null; tieRuleBase = null; }
+          if(change.kind==="schedule"||change.kind==="replace"){scheduleDraftConfig=null;scheduleDraftPlan=null;scheduleDraftBase=null;}
           lastSaved = new Date().toLocaleTimeString("ms-MY"); syncIssue = "";
         } else {
           syncIssue = (conflict || "Data telah berubah. Semak data terkini dahulu.") + (change.attempt ? ` Cubaan anda (${change.attempt}) belum disimpan.` : "");
@@ -1041,14 +1288,14 @@
     });
     $("discardDraftsBtn").addEventListener("click", () => {
       if (saving) return;
-      setupDirty = false; setupBase = null; scoreDrafts.clear(); tieRuleDraft = null; tieRuleBase = null; syncIssue = "";
+      setupDirty = false; setupBase = null; scoreDrafts.clear(); tieRuleDraft = null; tieRuleBase = null; scheduleDraftConfig=null;scheduleDraftPlan=null;scheduleDraftBase=null;syncIssue = "";
       if (serverState) { state = copy(serverState); renderSyncedTournament(); }
     });
     document.addEventListener("input", event => { if (setupIds.includes(event.target.id) || event.target.closest("#manualGroupsBox")) markSetupDirty(); });
     document.addEventListener("change", event => { if (setupIds.includes(event.target.id)) markSetupDirty(); });
     window.addEventListener("offline", () => { hydrated = false; updateSyncStatus(); });
     window.addEventListener("online", () => { if (userRole) startRealtime(); });
-    window.addEventListener("beforeunload", event => { if (saving || setupDirty || scoreDrafts.size || tieRuleDraft) { event.preventDefault(); event.returnValue = ""; } });
+    window.addEventListener("beforeunload", event => { if (saving || setupDirty || scoreDrafts.size || tieRuleDraft || scheduleDraftConfig) { event.preventDefault(); event.returnValue = ""; } });
     // MULTI-ADMIN SYNC END.
 
     const switchTab = tabId => {
@@ -1776,7 +2023,7 @@
           ...(tieRuleDraft || getTieRules(state)),
           eliminationMode: $("importEliminationMode").value === "double" ? "double" : "single", thirdPlace: $("importEliminationMode").value !== "double" && $("importThirdPlace").value === "yes",
           groupCount: groups.length, qualifyCount, teamsText: groups.flatMap(group => group.teams).join("\n"),
-          groups, bracket: [], champion: "" };
+          groups, bracket: [], champion: "", schedule:null };
         $("formatSelect").value = state.format;
         $("assignModeSelect").value = "manual";
         $("groupCountSelect").value = String(state.groupCount);
@@ -1843,7 +2090,7 @@
         ...(tieRuleDraft || getTieRules(state)),
         format: fmt, eliminationMode: $("eliminationModeSelect").value === "double" ? "double" : "single", thirdPlace: $("eliminationModeSelect").value !== "double" && $("thirdPlaceSelect").value === "yes", assignMode: isManual ? "manual" : "auto", groupCount, qualifyCount: Number($("qualifyCountSelect").value),
         teamsText: isManual ? groups.flatMap(group => group.teams).join("\n") : teams.join("\n"),
-        groups, bracket: [], champion: "" };
+        groups, bracket: [], champion: "", schedule:null };
       if (fmt === "knockout") next.bracket = buildConfiguredKnockout(teams, next);
       state = next; syncLive({ base: generationBase }); renderAll(); switchTab(fmt === "knockout" ? "bracketView" : "groupView");
     });
@@ -1874,6 +2121,7 @@
       if (!canEditTournament()) return;
       if (!confirm("Reset semua pasukan, kumpulan, jadual, skor dan bracket? Nama kejohanan akan kembali kepada MIDNIGHT GARAGE TOURNAMENT.")) return;
       advanceOptionsDirty = false;
+      state.schedule=null;scheduleDraftConfig=null;scheduleDraftPlan=null;
       state.title = DEFAULT_TOURNAMENT_TITLE;
       Object.assign(state, getTieRules({}), { tieBreakLocked: false }); tieRuleDraft = null; tieRuleBase = null;
       state.eliminationMode = "single"; state.thirdPlace = false;
@@ -2065,6 +2313,7 @@
           const hs = scores ? scores[0] : null;
           const as = scores ? scores[1] : null;
           const mCard = el("div", "match-card");
+          mCard.dataset.fixtureKey=scheduleKey("group",gIdx,mIdx);
           const meta = el("div", "match-meta");
           meta.append(el("span", "", `Perlawanan #${mIdx + 1}`), el("span", "", hs !== null && as !== null ? "Disahkan" : "Belum Disahkan"));
 
@@ -2075,6 +2324,7 @@
           const midEl = renderMatchEditor("group",gIdx,mIdx);
           row.append(homeEl, midEl, awayEl);
           mCard.append(meta, row);
+          const caption=scheduleCaption(state,"group",gIdx,mIdx);if(caption)mCard.appendChild(el("div","schedule-tag",caption));
           matchGrid.appendChild(mCard);
         });
 
@@ -2163,10 +2413,11 @@
             const cell = el("div", "bracket-cell"), span = baseRows / round.matches.length;
             cell.style.gridRow = `${index * span + 1} / span ${span}`;
             const card = el("div", `bracket-match${inactive ? " inactive-final" : ""}`), meta = el("div", "bracket-match-top");
-            card.dataset.round = String(r); card.dataset.match = String(index); card.dataset.matchId = m.id; card.dataset.span = String(span);
+            card.dataset.round = String(r);card.dataset.fixtureKey=scheduleKey("knockout",r,index); card.dataset.match = String(index); card.dataset.matchId = m.id; card.dataset.span = String(span);
             meta.appendChild(el("span", "", m.code || `Perlawanan ${index + 1}`));
             const status = review.stale ? "Perlu semakan" : inactive ? "Jika diperlukan" : editing ? "Sedang diedit" : isBye ? "BYE" : waiting ? "Menunggu" : scores ? "Disahkan" : "Belum disahkan";
             meta.appendChild(el("span", `bracket-match-state ${review.stale ? "review" : editing ? "editing" : scores && !inactive ? "confirmed" : ""}`, status)); card.appendChild(meta);
+            const scheduleNote=scheduleCaption(state,"knockout",r,index);if(scheduleNote)card.appendChild(el("div","schedule-tag",scheduleNote));
             if (r === 0 && m.homeSeed && m.awaySeed) card.appendChild(el("div", "bracket-seed-note", `${m.homeSeed} vs ${m.awaySeed}`));
             const routes = getMatchSources(state.bracket, r, index);
             const makeSlot = (name, value, side) => {
@@ -2376,6 +2627,52 @@
       if (line) lines.push(line);
       return lines.length ? lines : [""];
     };
+    const addSchedulePDFPages = (tournament,plan,ctx,courtFilter=0) => {
+      if(!tournament.schedule)return;
+      const rows=scheduleRows(tournament),width=REPORT_W-REPORT_PAD*2;
+      for(let court=1;court<=tournament.schedule.config.courts;court++){
+        if(courtFilter&&court!==courtFilter)continue;
+        const matches=rows.filter(r=>r.court===court);let page=null,y=plan.top+48,turn=0;
+        for(const row of matches){
+          const names=reportWrap(ctx,`${row.match.home}  lwn  ${row.match.away}`,width-530,28,600),stage=reportWrap(ctx,row.label,410,23,600),height=Math.max(122,names.length*34+68,stage.length*28+80);
+          if(height>plan.height-75)throw new Error('Nama pasukan terlalu panjang untuk jadual PDF.');
+          if(!page||y+height>plan.bottom){page={kind:'schedule',title:`JADUAL GILIRAN · PADANG ${court}`,rows:[]};plan.pages.push(page);y=plan.top+48;}
+          row.turnLabel=row.phase==='cancelled'?'Dibatalkan':`P${row.court}-${String(++turn).padStart(3,'0')} · Slot ${row.slot}`;page.rows.push({row,names,stage,y,height});y+=height+10;
+        }
+      }
+      const keys=new Set(rows.filter(r=>!courtFilter||r.court===courtFilter).flatMap(r=>r.teams));let page=null,y=plan.top+48;
+      for(const stat of scheduleStats(tournament).filter(s=>keys.has(s.team))){
+        const name=reportWrap(ctx,stat.team,620,28,700),rest=reportWrap(ctx,`Dirancang: ${stat.gaps.length?stat.gaps.join(', '):'—'} | Sebenar direkodkan: ${stat.actualGaps.length?stat.actualGaps.join(', '):'belum cukup rekod'}`,width-700,26),height=Math.max(70,name.length*34+20,rest.length*32+20);
+        if(height>plan.height-75)throw new Error('Nama atau rekod selang terlalu panjang untuk PDF. Pilih padang tertentu.');
+        if(!page||y+height>plan.bottom){page={kind:'schedule-stats',title:'SEMAKAN SELANG PERLAWANAN',rows:[]};plan.pages.push(page);y=plan.top+48;}
+        page.rows.push({name,rest,y,height});y+=height+10;
+      }
+    };
+    const downloadSchedulePDF = async () => {
+      if(schedulePDFBusy||pdfExportBusy||!state.schedule||!serverState?.schedule||saving||!hydrated||!hasConnection()||scheduleDraftPlan||scheduleDraftConfig)return showToast('Simpan jadual dan pastikan sambungan disahkan dahulu.');
+      schedulePDFBusy=true;pdfExportBusy=true;refreshScheduleControls();
+      try{
+        const tournament=copy(serverState),signature=reportSignature(tournament),canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+        if(document.fonts?.ready)await document.fonts.ready;
+        const titleLines=reportWrap(ctx,tournament.title,REPORT_W-REPORT_PAD*2-380,44,800),top=180+titleLines.length*52,bottom=REPORT_H-190,plan={titleLines,top,bottom,height:bottom-top,pages:[],generatedAt:new Date().toLocaleString('ms-MY')};
+        if(plan.height<650)throw new Error('Tajuk terlalu panjang untuk PDF.');
+        addSchedulePDFPages(tournament,plan,ctx,scheduleFilter);
+        if(!plan.pages.length||plan.pages.length>200)throw new Error('Tiada halaman atau jadual melebihi 200 halaman. Gunakan penapis padang.');
+        const [logo,sponsor]=await Promise.all([loadBrandImage('logo.png'),loadBrandImage(SPONSOR_LOGO)]),images=[];
+        for(let i=0;i<plan.pages.length;i++){
+          if(!serverState||signature!==reportSignature(serverState)||!hasConnection())throw new Error('Data berubah semasa PDF dijana. Jana semula jadual terkini.');
+          drawReportPage(tournament,plan,i,{logo,sponsor},canvas);const preview=canvas.toDataURL('image/jpeg',.95),binary=atob(preview.split(',')[1]);images.push({preview,jpeg:Uint8Array.from(binary,c=>c.charCodeAt(0))});
+          await new Promise(resolve=>setTimeout(resolve,0));
+        }
+        if(!serverState||signature!==reportSignature(serverState)||!hasConnection())throw new Error('Data berubah. Jana semula jadual terkini.');
+        const blob=buildImagePDF(images,tournament.title);canvas.width=1;canvas.height=1;closePDFExport();pdfExportURL=URL.createObjectURL(blob);pdfExportSignature=signature;pdfPreviewPages=images.map(p=>p.preview);pdfPreviewIndex=0;
+        $('pdfDownloadLink').href=pdfExportURL;$('pdfDownloadLink').download=`Jadual_${(tournament.title||'Tournament').replace(/[^\p{L}\p{N} _-]/gu,'').slice(0,80)}.pdf`;$('pdfOpenLink').href=pdfExportURL;
+        $('pdfReportSummary').textContent=`${plan.pages.length} muka surat. Giliran padang dan selang berdasarkan jadual disimpan. Calon kalah mati mungkin berubah; selang sejarah sebelum jadual diaktifkan tidak diketahui. Fail boleh dibuka tanpa Internet.`;showPDFPreviewPage();$('pdfExportDialog').showModal();
+      }catch(error){showToast(error.message||'Jadual PDF belum dapat dijana.');}
+      finally{schedulePDFBusy=false;pdfExportBusy=false;refreshScheduleControls();refreshPDFExport();}
+    };
+    $('schedulePDF').addEventListener('click',downloadSchedulePDF);
+
     const makeReportPlan = (tournament, ctx) => {
       if (!getFinalRanking(tournament).complete) throw new Error("Lengkapkan dan sahkan semua keputusan sebelum menjana laporan PDF.");
       const width = REPORT_W - REPORT_PAD * 2, titleLines = reportWrap(ctx, tournament.title, width - 380, 44, 800);
@@ -2464,6 +2761,8 @@
         rankPage.rows.push({ ...row, x: REPORT_PAD + column * (cardWidth + 28), y, width: cardWidth }); y += row.height + 8;
       }));
       if (plan.pages.length > 200) throw new Error("Laporan terlalu besar untuk dijana pada peranti ini.");
+      if(tournament.schedule)addSchedulePDFPages(tournament,plan,ctx);
+      if(plan.pages.length>200)throw new Error("Laporan terlalu besar untuk dijana pada peranti ini.");
       return plan;
     };
     const drawReportPage = (tournament, plan, pageIndex, assets, canvas) => {
@@ -2486,6 +2785,19 @@
       text(`Dijana ${plan.generatedAt}`, REPORT_PAD, REPORT_H - 78, 21, "#9caec6");
       text(`${pageIndex + 1} / ${plan.pages.length}`, REPORT_W - REPORT_PAD, REPORT_H - 78, 24, "#d9bf83", 700, "right");
       text("MIDNIGHT GARAGE TOURNAMENT", REPORT_W / 2, REPORT_H - 42, 19, "#91a4be", 600, "center");
+      if(page.kind==='schedule'||page.kind==='schedule-stats'){
+        text('Selang = perlawanan lain di padang yang dituju. BYE, slot kosong dan pembatalan tidak dikira.',REPORT_PAD,plan.top+12,22,'#a8bfd7');
+        page.rows.forEach(item=>{
+          box(REPORT_PAD,item.y,width,item.height,'#102139','#2d425c',10);
+          if(page.kind==='schedule'){
+            text(scheduleLabel(tournament,item.row),REPORT_PAD+18,item.y+30,24,'#69e4b0',800);
+            lines(item.stage,REPORT_PAD+18,item.y+60,23,'#b8c8da',500,'left',28);
+            lines(item.names,REPORT_PAD+470,item.y+34,28,'#ffffff',600,'left',34);
+            const phase={pending:'Belum dimainkan',playing:'Sedang bermain',finished:'Giliran selesai',cancelled:'Dibatalkan'};
+            text(getMatchScores(item.row.match)!==null?'Skor disahkan':phase[item.row.phase],REPORT_W-REPORT_PAD-20,item.y+item.height-10,20,'#b8c8da',500,'right');
+          }else{lines(item.name,REPORT_PAD+20,item.y+34,28,'#ffffff',700,'left',34);lines(item.rest,REPORT_PAD+690,item.y+34,26,'#c3d6e9',500,'left',32);}
+        });return;
+      }
       if (page.kind === "groups") page.cards.forEach(card => {
         box(card.x, card.y, card.width, card.height); lines(card.headings, card.x + 20, card.y + 37, 30, "#ffffff", 800, "left", 36);
         let y = card.y + 20 + card.headings.length * 36;
@@ -2624,6 +2936,146 @@
     $("pdfNextPageBtn").addEventListener("click", () => { if (pdfPreviewIndex + 1 < pdfPreviewPages.length) { pdfPreviewIndex++; showPDFPreviewPage(); } });
 
 
+    const scheduleLabel = (tournament,row,allRows=null) => {
+      if(row.turnLabel)return row.turnLabel;
+      const active=(allRows||scheduleRows(tournament)).filter(e=>e.court===row.court&&e.phase!=='cancelled').sort((a,b)=>a.slot-b.slot);
+      const position=active.findIndex(e=>e.key===row.key);
+      return position<0?'Dibatalkan':`P${row.court}-${String(position+1).padStart(3,'0')} · Slot ${row.slot}`;
+    };
+    let scheduleCaptionMap=new Map();
+    const scheduleCaption = (tournament,scope,outer,index) => scheduleCaptionMap.get(scheduleKey(scope,outer,index))||'';
+    const scheduleProgressed = tournament => scheduleRows(tournament).some(r=>r.phase==='playing'||r.phase==='finished'||r.seq>0);
+    const schedulePreviewTournament = () => ({...state,schedule:scheduleDraftPlan||state.schedule});
+    const refreshScheduleControls = () => {
+      const blocked=userRole!=='admin'||!hydrated||!hasConnection()||saving||!!syncError;
+      document.querySelectorAll('#scheduleView [data-admin-write]').forEach(n=>n.disabled=blocked);
+      $('scheduleSave').disabled=blocked||!scheduleDraftPlan||scheduleProblems(schedulePreviewTournament()).length>0;
+      $('scheduleCancel').hidden=!scheduleDraftConfig&&!scheduleDraftPlan;
+      $('scheduleCancel').disabled=saving;
+      $('schedulePDF').disabled=schedulePDFBusy||pdfExportBusy||!hydrated||!hasConnection()||saving||!state.schedule||!!scheduleDraftPlan||!!scheduleDraftConfig;
+      const locked=scheduleProgressed(state);
+      for(const id of ['scheduleCourts','scheduleAssignment'])$(id).disabled=blocked||locked;
+      document.querySelectorAll('[data-schedule-group]').forEach(n=>n.disabled=blocked||locked||$('scheduleAssignment').value!=='manual');
+      $('scheduleMinRest').disabled=blocked||$('scheduleRestMode').value!=='custom';
+      $('scheduleGenerate').disabled=blocked||(!state.groups.length&&!state.bracket.length);
+    };
+    const stageScheduleConfig = () => {
+      if(userRole!=='admin')return;
+      const previous=scheduleDraftConfig||state.schedule?.config||scheduleConfig({},state),courts=Number($('scheduleCourts').value);
+      const config={...copy(previous),courts,assignment:$('scheduleAssignment').value,restMode:$('scheduleRestMode').value,minRest:Number($('scheduleMinRest').value),
+        groupCourts:state.groups.map((_,i)=>Math.min(courts,Number($('scheduleGroup'+i)?.value)||1)),roundCourts:state.bracket.map((_,i)=>Math.min(courts,Number($('scheduleRound'+i)?.value)||0))};
+      scheduleDraftConfig=config;scheduleDraftPlan=null;scheduleDraftBase=null;renderPlayingSchedule();updateSyncStatus();
+    };
+    const generateSchedulePreview = () => {
+      if(!canEditTournament())return;
+      if(setupDirty||scoreDrafts.size||tieRuleDraft)return showToast('Simpan atau batalkan draf pasukan, skor dan peraturan dahulu.');
+      try{
+        const official=copy(serverState),config=scheduleDraftConfig||official.schedule?.config||scheduleConfig({},official);
+        scheduleDraftPlan=buildPlayingSchedule(official,config,true);scheduleDraftConfig=copy(scheduleDraftPlan.config);scheduleDraftBase={...currentBase(),expectedSchedule:copy(official.schedule),expectedResults:canonical({groups:official.groups,bracket:official.bracket})};
+        renderPlayingSchedule();updateSyncStatus();
+      }catch(error){showToast(error.message||'Jadual belum dapat dijana.');}
+    };
+    const stageScheduleEdit = (key,kind,value) => {
+      if(!canEditTournament()||!state.schedule)return;
+      if(setupDirty||scoreDrafts.size||tieRuleDraft)return showToast('Selesaikan draf lain dahulu.');
+      const proposal=copy(scheduleDraftPlan||state.schedule),entries=proposal.entries,rows=scheduleRows({...state,schedule:proposal}),row=rows.find(r=>r.key===key);
+      if(!row||row.phase!=='pending')return showToast('Hanya giliran belum dimainkan boleh diubah.');
+      const lastProtected=Math.max(0,...rows.filter(r=>r.court===row.court&&(r.phase==='finished'||r.phase==='playing'||r.seq>0)).map(r=>r.slot));
+      if(row.slot<=lastProtected)return showToast('Giliran sebelum perlawanan yang telah bermula dikekalkan.');
+      const pending=rows.filter(r=>r.court===row.court&&r.phase==='pending'&&r.slot>lastProtected),at=pending.findIndex(r=>r.key===key);
+      if(kind==='move'){
+        const target=pending[at+value];if(!target)return;
+        const a=entries.find(e=>e.key===key),b=entries.find(e=>e.key===target.key);[a.slot,b.slot]=[b.slot,a.slot];
+      }else if(kind==='postpone'){
+        const positions=pending.map(r=>r.slot),order=[...pending.slice(0,at),...pending.slice(at+1),row];
+        order.forEach((r,i)=>entries.find(e=>e.key===r.key).slot=positions[i]);
+      }else if(kind==='position'){
+        const entry=entries.find(e=>e.key===key);entry.court=value.court;entry.slot=value.slot;
+      }
+      scheduleDraftPlan=proposal;scheduleDraftConfig=copy(proposal.config);
+      if(!scheduleDraftBase)scheduleDraftBase={...currentBase(),expectedSchedule:copy(serverState.schedule),expectedResults:canonical({groups:serverState.groups,bracket:serverState.bracket})};
+      renderPlayingSchedule();updateSyncStatus();
+    };
+    const scheduleAction = (key,action) => {
+      if(!canEditTournament()||scheduleDraftConfig||scheduleDraftPlan)return showToast('Simpan atau batalkan pratonton jadual dahulu.');
+      const change={...currentBase(),kind:'schedule',expectedSchedule:copy(serverState.schedule),key,action};
+      if(action==='cancel'){
+        const note=prompt('Sebab pembatalan perlawanan (skor tidak akan diisi secara automatik):');if(!note?.trim())return;change.note=note.trim();
+      }
+      const preview=changePlayingSchedule(serverState,change);
+      if(preview.conflict){
+        if(action==='start'&&serverState.schedule.config.restMode==='auto'&&preview.conflict.startsWith('Selang sebenar')){
+          if(!confirm(preview.conflict+' Teruskan giliran ini dengan selang lebih pendek? Keputusan ini hendaklah dipersetujui penganjur.'))return;
+          change.approvedRest=true;
+        }else return showToast(preview.conflict);
+      }
+      submitTournamentChange(change);
+    };
+    const renderPlayingSchedule = () => {
+      const cfg=scheduleDraftConfig||state.schedule?.config||scheduleConfig({},state),tournament=schedulePreviewTournament(),rows=scheduleRows(tournament),draft=!!scheduleDraftPlan;
+      const turnCounts=new Map();for(const row of rows){if(row.phase==='cancelled')row.turnLabel='Dibatalkan';else{const n=(turnCounts.get(row.court)||0)+1;turnCounts.set(row.court,n);row.turnLabel=`P${row.court}-${String(n).padStart(3,'0')} · Slot ${row.slot}`;}}
+      const setOptions=(select,values,selected)=>{select.replaceChildren();values.forEach(([value,label])=>{const option=el('option','',label);option.value=String(value);select.appendChild(option);});select.value=String(selected);};
+      setOptions($('scheduleCourts'),Array.from({length:16},(_,i)=>[i+1,`${i+1} padang`]),cfg.courts);
+      $('scheduleAssignment').value=cfg.assignment;$('scheduleRestMode').value=cfg.restMode;$('scheduleMinRest').value=String(cfg.minRest);
+      const groups=$('scheduleGroupAssignments');groups.replaceChildren();
+      state.groups.forEach((g,i)=>{const field=el('div','field'),label=el('label','',g.name),select=el('select');select.id='scheduleGroup'+i;label.setAttribute('for',select.id);select.dataset.scheduleGroup=String(i);select.dataset.adminWrite='true';setOptions(select,Array.from({length:cfg.courts},(_,c)=>[c+1,`Padang ${c+1}`]),cfg.groupCourts[i]||1);select.onchange=stageScheduleConfig;field.append(label,select);groups.appendChild(field);});
+      const rounds=$('scheduleRoundAssignments');rounds.replaceChildren();
+      state.bracket.forEach((r,i)=>{const field=el('div','field'),label=el('label','',r.name),select=el('select');select.id='scheduleRound'+i;label.setAttribute('for',select.id);select.dataset.adminWrite='true';setOptions(select,[[0,'Auto — padang tersedia'],...Array.from({length:cfg.courts},(_,c)=>[c+1,`Padang ${c+1}`])],cfg.roundCourts[i]||0);select.onchange=stageScheduleConfig;field.append(label,select);rounds.appendChild(field);});
+      $('scheduleDraftNotice').textContent=draft?'PRATONTON — belum disimpan. Semak giliran, beban padang dan selang sebelum Sahkan & Simpan Jadual.':scheduleDraftConfig?'Tetapan belum disimpan. Jana pratonton untuk menyemak kesannya.':scheduleProgressed(state)?'Perlawanan yang telah bermula/selesai dan giliran sebelumnya dikekalkan. Jana pratonton untuk menyusun semula baki.':'Jana pratonton selepas pasukan dan perlawanan disimpan.';
+      const issues=tournament.schedule?scheduleProblems(tournament):[];
+      $('scheduleNotice').textContent=!tournament.schedule?'Jadual giliran belum dijana. Admin boleh menjana pratonton selepas perlawanan disediakan.':issues.length?issues.join(' '):`Jadual ${draft?'pratonton':'disimpan'} · ${rows.filter(r=>r.phase!=='cancelled').length} perlawanan · ${cfg.courts} padang. Giliran padang menggunakan perlawanan sebenar; slot kosong tidak menambah rehat.`;
+      $('scheduleNotice').classList.toggle('schedule-warning',issues.length>0);
+      if(tournament.schedule?.historical)$('scheduleNotice').textContent+=' Urutan rehat bagi keputusan yang wujud sebelum jadual diaktifkan tidak diketahui.';
+      const loads=$('scheduleLoad'),now=$('scheduleNow');loads.replaceChildren();now.replaceChildren();
+      for(let court=1;court<=cfg.courts;court++){
+        const list=rows.filter(r=>r.court===court&&r.phase!=='cancelled'),card=el('div','schedule-court');
+        card.append(el('strong','',`Padang ${court}`),el('div','',`${list.length} perlawanan · ${new Set(list.flatMap(r=>r.teams)).size} pasukan/calon`));loads.appendChild(card);
+        const current=list.find(r=>r.phase==='playing'),next=list.find(r=>r.phase==='pending'),panel=el('div','schedule-court');panel.append(el('strong','',`Giliran Padang ${court}`));
+        panel.appendChild(el('p','',current?`Sedang bermain: ${current.match.home} lwn ${current.match.away}`:'Tiada perlawanan ditandakan sedang bermain.'));
+        if(next)panel.appendChild(el('p','',`Seterusnya: ${next.match.home} lwn ${next.match.away} (${scheduleLabel(tournament,next)})`));
+        if(userRole==='admin'&&!draft){const target=current||next;if(target){const button=el('button','primary-btn',current?'Tamat Giliran':'Mula Giliran');button.type='button';button.dataset.adminWrite='true';button.onclick=()=>scheduleAction(target.key,current?'finish':'start');panel.appendChild(button);}}
+        now.appendChild(panel);
+      }
+      setOptions($('scheduleFilter'),[[0,'Semua padang'],...Array.from({length:cfg.courts},(_,i)=>[i+1,`Padang ${i+1}`])],Math.min(scheduleFilter,cfg.courts));
+      $('scheduleSearch').value=scheduleSearch;
+      const body=$('scheduleRows');body.replaceChildren();
+      const query=scheduleSearch.trim().toLocaleLowerCase('ms');
+      for(const row of rows.filter(r=>(!scheduleFilter||r.court===scheduleFilter)&&(!query||[r.label,r.match.home,r.match.away].join(' ').toLocaleLowerCase('ms').includes(query)))){
+        const tr=el('tr'),labels={pending:'Belum dimainkan',playing:'Sedang bermain',finished:'Giliran selesai',cancelled:'Dibatalkan'};
+        for(const value of [scheduleLabel(tournament,row),`Padang ${row.court}`,row.label,`${row.match.home} lwn ${row.match.away}`,getMatchScores(row.match)!==null?'Skor disahkan':labels[row.phase]+(row.note?` · ${row.note}`:'')])tr.appendChild(el('td','',value));
+        const actions=el('td','admin-only');
+        if(userRole==='admin'){
+          const button=(label,fn,write=true)=>{const b=el('button','secondary-btn',label);b.type='button';if(write)b.dataset.adminWrite='true';b.onclick=fn;actions.appendChild(b);};
+          button('Lihat / Skor',()=>{switchTab(row.scope==='group'?'groupView':'bracketView');const match=document.querySelector(`[data-fixture-key="${row.key}"]`);match?.scrollIntoView?.({block:'center',behavior:'smooth'});},false);
+          if(row.phase==='pending'){
+            button('Naik',()=>stageScheduleEdit(row.key,'move',-1));button('Turun',()=>stageScheduleEdit(row.key,'move',1));button('Tangguh',()=>stageScheduleEdit(row.key,'postpone'));
+            button('Padang / Slot',()=>openSchedulePosition(row.key));
+            if(!draft)button('Batalkan',()=>scheduleAction(row.key,'cancel'));
+          }else if(row.phase==='cancelled'&&!draft)button('Pulihkan',()=>scheduleAction(row.key,'restore'));
+        }
+        tr.appendChild(actions);body.appendChild(tr);
+      }
+      const stats=$('scheduleStats');stats.replaceChildren();
+      scheduleStats(tournament).filter(s=>!query||s.team.toLocaleLowerCase('ms').includes(query)).forEach(s=>{
+        const tr=el('tr');for(const value of [s.team,s.turns.map(p=>`${p.key.startsWith('k:')?'KO ':''}Slot ${p.slot} / P${p.court}`).join(', '),s.gaps.length?s.gaps.join(', '):'—',s.actualGaps.length?s.actualGaps.join(', '):'Belum cukup rekod'])tr.appendChild(el('td','',value));stats.appendChild(tr);
+      });
+      refreshScheduleControls();
+    };
+    const openSchedulePosition = key => {
+      const rows=scheduleRows(schedulePreviewTournament()),row=rows.find(r=>r.key===key);if(!row||row.phase!=='pending'||!canEditTournament())return;
+      const field=$('schedulePositionCourt');field.replaceChildren();const cfg=(scheduleDraftPlan||state.schedule).config;
+      for(let court=1;court<=cfg.courts;court++){const option=el('option','',`Padang ${court}`);option.value=String(court);field.appendChild(option);}field.value=String(row.court);field.disabled=row.scope==='group'||!!cfg.roundCourts[row.outer];
+      $('schedulePositionSlot').value=String(row.slot);$('schedulePositionDialog').dataset.key=key;$('schedulePositionDialog').showModal();
+    };
+    for(const id of ['scheduleCourts','scheduleAssignment','scheduleRestMode','scheduleMinRest'])$(id).addEventListener('change',stageScheduleConfig);
+    $('scheduleGenerate').addEventListener('click',generateSchedulePreview);
+    $('scheduleSave').addEventListener('click',()=>{if(!scheduleDraftPlan||!scheduleDraftBase)return;submitTournamentChange({...scheduleDraftBase,kind:'schedule',action:'plan',plan:copy(scheduleDraftPlan)});});
+    $('scheduleCancel').addEventListener('click',()=>{if(saving)return;scheduleDraftConfig=null;scheduleDraftPlan=null;scheduleDraftBase=null;renderPlayingSchedule();updateSyncStatus();});
+    $('scheduleFilter').addEventListener('change',()=>{scheduleFilter=Number($('scheduleFilter').value)||0;renderPlayingSchedule();});
+    $('scheduleSearch').addEventListener('input',()=>{scheduleSearch=$('scheduleSearch').value;renderPlayingSchedule();$('scheduleSearch').focus({preventScroll:true});});
+    $('schedulePositionCancel').addEventListener('click',()=>$('schedulePositionDialog').close());
+    $('schedulePositionSave').addEventListener('click',()=>{const court=Number($('schedulePositionCourt').value),slot=Number($('schedulePositionSlot').value);if(!Number.isInteger(slot)||slot<1)return showToast('Masukkan nombor slot yang sah.');stageScheduleEdit($('schedulePositionDialog').dataset.key,'position',{court,slot});$('schedulePositionDialog').close();});
+
     const renderAll = () => {
       document.title = $("tourneyTitleDisplay").textContent = state.title;
       if ($("tourneyNameInput") && !setupDirty) $("tourneyNameInput").value = state.title;
@@ -2648,7 +3100,10 @@
           $("advanceStatus").textContent += " Bracket sedia ada belum disahkan mengikut kedudukan terkini; hantar semula selepas kedudukan dimuktamadkan.";
         }
       }
+      scheduleCaptionMap=new Map();const captionRows=scheduleRows(state),captionCounts=new Map();
+      for(const row of captionRows){if(row.phase==='cancelled'){scheduleCaptionMap.set(row.key,'Dibatalkan');continue;}const n=(captionCounts.get(row.court)||0)+1;captionCounts.set(row.court,n);scheduleCaptionMap.set(row.key,`P${row.court}-${String(n).padStart(3,'0')} · Slot ${row.slot} · Padang ${row.court}`);}
       renderGroupsDOM();
+      renderPlayingSchedule();
       renderBracketDOM();
       renderFinalResults();
       renderTieRuleControls();
